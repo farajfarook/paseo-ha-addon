@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.2-1
+
+- Bundled Paseo **0.18.2** (was 0.18.1). The model picker is redesigned with search across providers, the Files tree can be filtered by name and file links offer reveal, download and copy-path actions, Claude and Codex usage updates as turns finish, `paseo` CLI commands start much faster, and plugin ACP agents such as Antigravity ask interactive questions with Paseo's question card. Fixes include phone photos and large image batches failing to send, long chats crashing with React error #185, a steering message splitting an agent's reply in half, Pi chat history opening empty, a rejected Pi extension prompt crashing the daemon worker, idle Claude agents being marked as failed after a clean exit, and OMP turns timing out after ten minutes while still streaming.
+- Paseo 0.18.2 lets plugins publish a local HTTP service at a public HTTPS URL through `cloudflared` or Tailscale Funnel. The add-on image includes neither CLI, so these tunnel providers report that they are not installed. There is nothing to do after updating.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.7.0** when this version was released).
+
 ## 0.18.1-1
 
 - Bundled Paseo **0.18.1** (was 0.18.0). You can set host-wide instructions once to guide the language, tone and formatting of generated workspace titles, branch names, commit messages and pull requests, and Usage now shows Claude extra-usage spending and Codex individual spending limits with their reset times. Fixes include messages sent while Pi runs a turn it started itself queuing instead of failing, OpenCode v2 tool approvals no longer staying stuck, idle ACP agents (Antigravity, fx, goose, Hermes) reopening on the next message after their process exits instead of failing for good when the agent can resume its session, Mark as read on a workspace clearing finished terminal attention, Command Center results no longer reordering while you type, Kimi usage working for global `kimi.ai` accounts, and the Z.ai Usage card showing when GLM Agent is signed in with `Z_AI_API_KEY`.
