@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0-1
+
+- Bundled Paseo **0.19.0** (was 0.18.2). You can switch a chat to another provider and keep the conversation, queued messages are kept on the host so they survive reloads, device switches and restarts, agent tools sit behind one Enable tools setting (on by default), Settings → Devices lists the connected clients and hosts, running agents use much less CPU, and streaming replies render steadier. Paseo now asks once per host before it runs a plugin's code (a General setting turns the prompt off). Fixes include thinking level, mode and model changes on a running agent snapping back, Send now cancelling the running turn instead of steering it, an image over 2000 px breaking every later turn of its chat, Pi turns never finishing when an extension handles the prompt, and a failed Codex start crashing the daemon.
+- Paseo 0.19.0 requires end-to-end encryption on relay connections, so Paseo apps older than 0.13.0 can no longer connect through the relay: update the mobile or desktop app if it cannot connect. The sidebar panel and the direct port are not affected.
+- The sidebar panel now also prefixes the new maskable app icons of Paseo 0.19.0 with the ingress path, so installing Paseo from the sidebar as an app gets all its icons.
+- Updated the bundled `ha` CLI to **6.1.0** (was 6.0.0). It adds `ha repl`, an interactive prompt for running several `ha` commands in a row; the other commands work as before.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.7.0** when this version was released).
+
 ## 0.18.2-1
 
 - Bundled Paseo **0.18.2** (was 0.18.1). The model picker is redesigned with search across providers, the Files tree can be filtered by name and file links offer reveal, download and copy-path actions, Claude and Codex usage updates as turns finish, `paseo` CLI commands start much faster, and plugin ACP agents such as Antigravity ask interactive questions with Paseo's question card. Fixes include phone photos and large image batches failing to send, long chats crashing with React error #185, a steering message splitting an agent's reply in half, Pi chat history opening empty, a rejected Pi extension prompt crashing the daemon worker, idle Claude agents being marked as failed after a clean exit, and OMP turns timing out after ten minutes while still streaming.
