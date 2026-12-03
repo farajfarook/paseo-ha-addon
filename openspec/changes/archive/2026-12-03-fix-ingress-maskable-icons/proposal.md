@@ -7,7 +7,7 @@ The browser suite did not and could not notice: a browser only requests manifest
 ## What Changes
 
 - `nginx/paseo.conf.tpl`: replace the two per-file `sub_filter` lines (`"/pwa-icon-192.png"`, `"/pwa-icon-512.png"`) with one prefix rule, `sub_filter '"/pwa-icon-' '"$http_x_ingress_path/pwa-icon-'`, which covers every PWA icon of 0.18.x and 0.19.0 and any later size or purpose with the same file prefix. Like the other rules it applies only to JavaScript, JSON and CSS responses and with an empty `X-Ingress-Path` (direct port) leaves the paths unchanged.
-- `paseo/tests/ingress/run.sh`: a manifest check that runs before the browser checks (so also without Playwright): fetch `manifest.json` through the mock ingress, require `start_url` to be the ingress path and every icon `src` to start with it, and load every icon through the ingress expecting a successful transfer with an `image/*` content type.
+- `paseo/tests/ingress/run.sh`: a manifest check that runs before the browser checks (so also without Playwright): fetch `manifest.json` through the mock ingress, require `start_url` to be the ingress path and every icon `src` to start with it, and load every icon through the ingress expecting a successful transfer with an `image/*` content type. When `playwright-core` is missing the suite still skips the browser checks, but now exits with the manifest check's result instead of 0.
 
 ## Capabilities
 

@@ -130,7 +130,7 @@ fi
 if ! node -e "require('playwright-core')" 2>/dev/null; then
   log "playwright-core not found in ${PWDIR}; skipping browser checks"
   log "install with: (cd ${PWDIR} && npm i playwright-core) and ensure Edge or Chrome is present"
-  exit 0
+  exit "${FAILED}"
 fi
 
 if ! node - <<'EOF'
