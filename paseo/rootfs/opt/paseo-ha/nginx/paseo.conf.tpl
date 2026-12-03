@@ -74,8 +74,9 @@ server {
         sub_filter '"/manifest.json"' '"$http_x_ingress_path/manifest.json"';
         sub_filter '"/favicon.ico"' '"$http_x_ingress_path/favicon.ico"';
         sub_filter '"/apple-touch-icon.png"' '"$http_x_ingress_path/apple-touch-icon.png"';
-        sub_filter '"/pwa-icon-192.png"' '"$http_x_ingress_path/pwa-icon-192.png"';
-        sub_filter '"/pwa-icon-512.png"' '"$http_x_ingress_path/pwa-icon-512.png"';
+        # Every PWA icon (pwa-icon-192/512.png and, since Paseo 0.19.0, the
+        # separate maskable pwa-icon-maskable-192/512.png) shares this prefix.
+        sub_filter '"/pwa-icon-' '"$http_x_ingress_path/pwa-icon-';
         sub_filter '"start_url": "/"' '"start_url": "$http_x_ingress_path/"';
 
         # Run the ingress shim before the app bundle. The daemon injects its

@@ -94,6 +94,35 @@ if ! curl -fs -o /dev/null --max-time 2 "http://localhost:${PORT}/api/hassio_ing
 fi
 pass "mock ingress + add-on healthy through ${INGRESS_PATH}/"
 
+# --- Web app manifest ------------------------------------------------------------
+# Browsers load manifest icons only when installing the app, so the browser
+# checks below never request them. Check the manifest served through the
+# ingress directly: start_url and every icon src must carry the ingress prefix
+# and every icon must load through it.
+manifest="$(curl -fsS --max-time 10 "http://localhost:${PORT}${INGRESS_PATH}/manifest.json" || true)"
+if ! icons="$(jq -er '.icons[].src' <<<"${manifest}" 2>/dev/null)"; then
+  fail "manifest.json through the ingress is not JSON with icons"
+else
+  start_url="$(jq -r '.start_url' <<<"${manifest}")"
+  if [[ "${start_url}" == "${INGRESS_PATH}/" ]]; then
+    pass "manifest start_url carries the ingress prefix (${start_url})"
+  else
+    fail "manifest start_url escapes the ingress prefix (${start_url})"
+  fi
+  while IFS= read -r src; do
+    if [[ "${src}" != "${INGRESS_PATH}/"* ]]; then
+      fail "manifest icon escapes the ingress prefix (${src})"
+      continue
+    fi
+    ctype="$(curl -fsS --max-time 10 -o /dev/null -w '%{content_type}' "http://localhost:${PORT}${src}" || true)"
+    if [[ "${ctype}" == image/* ]]; then
+      pass "manifest icon loads through the ingress (${src}, ${ctype})"
+    else
+      fail "manifest icon does not load through the ingress (${src}, content type '${ctype}')"
+    fi
+  done <<<"${icons}"
+fi
+
 # --- Browser checks --------------------------------------------------------------
 if ! node -e "require('playwright-core')" 2>/dev/null; then
   log "playwright-core not found in ${PWDIR}; skipping browser checks"
