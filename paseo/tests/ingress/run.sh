@@ -114,11 +114,14 @@ else
       fail "manifest icon escapes the ingress prefix (${src})"
       continue
     fi
-    ctype="$(curl -fsS --max-time 10 -o /dev/null -w '%{content_type}' "http://localhost:${PORT}${src}" || true)"
-    if [[ "${ctype}" == image/* ]]; then
+    # curl prints --write-out even when the transfer fails, so check its exit
+    # status too: a content type alone does not prove the icon loaded.
+    rc=0
+    ctype="$(curl -fsS --max-time 10 -o /dev/null -w '%{content_type}' "http://localhost:${PORT}${src}")" || rc=$?
+    if [[ "${rc}" -eq 0 && "${ctype}" == image/* ]]; then
       pass "manifest icon loads through the ingress (${src}, ${ctype})"
     else
-      fail "manifest icon does not load through the ingress (${src}, content type '${ctype}')"
+      fail "manifest icon does not load through the ingress (${src}, curl exit ${rc}, content type '${ctype}')"
     fi
   done <<<"${icons}"
 fi

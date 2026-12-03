@@ -7,7 +7,7 @@ The browser suite did not and could not notice: a browser only requests manifest
 ## What Changes
 
 - `nginx/paseo.conf.tpl`: replace the two per-file `sub_filter` lines (`"/pwa-icon-192.png"`, `"/pwa-icon-512.png"`) with one prefix rule, `sub_filter '"/pwa-icon-' '"$http_x_ingress_path/pwa-icon-'`, which covers every PWA icon of 0.18.x and 0.19.0 and any later size or purpose with the same file prefix. Like the other rules it applies only to JavaScript, JSON and CSS responses and with an empty `X-Ingress-Path` (direct port) leaves the paths unchanged.
-- `paseo/tests/ingress/run.sh`: a manifest check that runs before the browser checks (so also without Playwright): fetch `manifest.json` through the mock ingress, require `start_url` to be the ingress path and every icon `src` to start with it, and load every icon through the ingress expecting an `image/*` response.
+- `paseo/tests/ingress/run.sh`: a manifest check that runs before the browser checks (so also without Playwright): fetch `manifest.json` through the mock ingress, require `start_url` to be the ingress path and every icon `src` to start with it, and load every icon through the ingress expecting a successful transfer with an `image/*` content type.
 
 ## Capabilities
 
@@ -17,9 +17,10 @@ None.
 
 ### Modified Capabilities
 
-None (`skip_specs`). The `ingress-web-ui` requirement "Fully functional UI under ingress" (static assets work under the ingress path prefix) is unchanged; this change keeps the add-on meeting it with Paseo 0.19.0.
+- `ingress-web-ui`: ADDED requirement "Installable web app under ingress": the manifest served through the ingress carries the ingress prefix in `start_url` and every icon `src`, and every listed icon loads through the ingress. The existing requirement "Fully functional UI under ingress" (static assets work under the prefix) is unchanged; the new requirement makes the manifest part explicit and testable, since browsers only request manifest icons when installing the app.
 
 ## Impact
 
 - `paseo/rootfs/opt/paseo-ha/nginx/paseo.conf.tpl` (shipped; released with the version bump of `bump-paseo-0-19-0` in the same PR).
 - `paseo/tests/ingress/run.sh` (test only).
+- `openspec/specs/ingress-web-ui/spec.md` (new requirement, applied on archive).
