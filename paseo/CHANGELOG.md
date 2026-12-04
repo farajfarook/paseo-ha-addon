@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.1-1
+
+- Bundled Paseo **0.19.1** (was 0.19.0). Messages that agents send each other and the notices a parent agent gets when its subagents finish now steer the running turn by default, and wait in the queue on agents that cannot be steered mid-turn, instead of interrupting it. Fixes include a direct steer or interrupt clearing queued messages and finish notices, queued messages being dropped after a short dispatch error or a slow run start, and parent agents missing the completion notice when Claude runs a queued steer as a separate turn.
+- Updated the bundled `ha` CLI to **6.1.1** (was 6.1.0) and GitHub CLI (`gh`) to **2.106.1** (was 2.106.0). `ha repl` no longer offers `repl` inside itself. `gh` now reports when it cannot store a refreshed sign-in token and warns when an expiring token cannot be refreshed, and `gh skill` supports WordPress Studio; the other commands work as before.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.8.0** when this version was released).
+
 ## 0.19.0-1
 
 - Bundled Paseo **0.19.0** (was 0.18.2). You can switch a chat to another provider and keep the conversation, queued messages are kept on the host so they survive reloads, device switches and restarts, agent tools sit behind one Enable tools setting (on by default), Settings → Devices lists the connected clients and hosts, running agents use much less CPU, and streaming replies render steadier. Paseo now asks once per host before it runs a plugin's code (a General setting turns the prompt off). Fixes include thinking level, mode and model changes on a running agent snapping back, Send now cancelling the running turn instead of steering it, an image over 2000 px breaking every later turn of its chat, Pi turns never finishing when an extension handles the prompt, and a failed Codex start crashing the daemon.
