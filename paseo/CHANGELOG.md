@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.2-1
+
+- Bundled Paseo **0.19.2** (was 0.19.1). Skills picked for Codex and OpenCode agents now load when you pick them inline in a message, attach files with them, or pick them while a turn is running (OpenCode sent them as plain `/skill` text before). Image attachments in the desktop app no longer disappear across windows, tab switches and queued follow-up messages.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.8.0** when this version was released).
+
 ## 0.19.1-1
 
 - Bundled Paseo **0.19.1** (was 0.19.0). Messages that agents send each other and the notices a parent agent gets when its subagents finish now steer the running turn by default, and wait in the queue on agents that cannot be steered mid-turn, instead of interrupting it. Fixes include a direct steer or interrupt clearing queued messages and finish notices, queued messages being dropped after a short dispatch error or a slow run start, and parent agents missing the completion notice when Claude runs a queued steer as a separate turn.
