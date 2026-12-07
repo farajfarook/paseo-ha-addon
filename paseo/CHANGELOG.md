@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.3-1
+
+- Bundled Paseo **0.19.3** (was 0.19.2). Two agents that each wait for the other to finish no longer keep waking each other with finish notifications.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.8.0** when this version was released).
+
 ## 0.19.2-1
 
 - Bundled Paseo **0.19.2** (was 0.19.1). Skills picked for Codex and OpenCode agents now load when you pick them inline in a message, attach files with them, or pick them while a turn is running (OpenCode sent them as plain `/skill` text before). Image attachments in the desktop app no longer disappear across windows, tab switches and queued follow-up messages.
