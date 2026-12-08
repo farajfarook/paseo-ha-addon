@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.2-1
+
+- Bundled Paseo **0.20.2** (was 0.19.3, includes 0.20.0 and 0.20.1). New in Paseo: LaTeX math renders in chats, plans, file previews and pull requests; a fast workspace switcher (tap `Ctrl+Tab` for the last workspace, hold it to pick a recent one; `` Alt+` `` on web); Command Center sub-lists for models, profiles, files and themes; and a faster first load, because the web app now loads languages, Mermaid diagrams, the terminal and file panels only when you need them. Large WebSocket messages are compressed, which cuts sync and diff traffic. Agents can no longer approve their own permissions or raise their own access through Paseo's agent tools, and new worktrees without a base branch now start from the remote default branch instead of a stale local one. If you also use the Paseo desktop or mobile app, update it too.
+- Claude Code sessions that Paseo starts with MCP servers now need Claude Code 2.1.326 or later. When `claude` is selected, the add-on installs the latest Claude Code on start (2.1.337 when this version was released) unless the npm registry is unreachable or the upgrade is rolled back, as "Which versions are installed" in the documentation explains; the `Providers:` line in the start log shows the installed version.
+- Paseo 0.20 can set a daemon password in the app (**Settings → Devices**). In the add-on the daemon password is the `password` option: a password set in the app would make the sidebar ask for it, so the add-on removes it on its next start and logs a warning. Restarting the add-on always gets you back into the sidebar.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.8.0** when this version was released).
+
 ## 0.19.3-1
 
 - Bundled Paseo **0.19.3** (was 0.19.2). Two agents that each wait for the other to finish no longer keep waking each other with finish notifications.
