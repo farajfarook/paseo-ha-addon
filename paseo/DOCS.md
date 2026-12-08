@@ -182,6 +182,12 @@ daemon rejects the request with "Host not allowed". Without a password the port 
 closed even when mapped — the add-on logs a warning and the daemon remains loopback-only.
 The sidebar path never asks for the password: nginx authenticates to the daemon for you.
 
+The add-on's `password` option is the only daemon password. Paseo 0.20 and later can
+also set one in the app (**Settings → Devices**) or with `paseo daemon set-password`;
+that one would apply to the sidebar too, which would then ask for it. The add-on removes
+such a password on its next start and logs a warning, so restarting the add-on always
+gets you back into the sidebar. To protect direct access, set `password` here instead.
+
 ## Agent providers
 
 The `providers` option lists the same providers Paseo supports — its six built-in ones
@@ -613,6 +619,7 @@ Open the add-on **Log** tab. The daemon's own output is there too.
 |---|---|
 | `Port 6767 is mapped but no password is set; the daemon stays loopback-only` | Set `password` to enable direct access, or unmap the port. |
 | `A password is set but port 6767 is not mapped...` | Harmless: the password only applies to the direct port. Ingress never asks for it. |
+| `Removed the daemon password set in the Paseo app...` | A password set in Paseo (Settings → Devices or `paseo daemon set-password`) was removed so the sidebar keeps working without one. Use the add-on's `password` option for direct access. |
 | `Local speech engine (sherpa-onnx-node) cannot load on this platform` | Dictation and voice mode were turned off and nothing was downloaded. Use `speech_provider: openai` with `OPENAI_API_KEY` in `env_vars`. |
 | `Provider <id> could not be installed or does not run on <arch>` | That provider is disabled in Paseo and retried on the next start. Pi and the other providers still work. For `muse`, `antigravity`, `fx`, `goose` and `hermes` this can also mean the vendor's installer could not be downloaded, or (Hermes) did not finish within 30 minutes. |
 | `Provider <id> is not installed and the npm registry could not be reached` | The add-on has no network access to npm. That provider stays disabled until a start that can reach `registry.npmjs.org`. |

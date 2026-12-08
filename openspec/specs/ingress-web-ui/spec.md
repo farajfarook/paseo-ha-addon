@@ -36,7 +36,7 @@ All Paseo web UI features, including live agent streams over WebSocket, API call
 - **THEN** the request reaches the daemon without being rejected by the add-on
 
 ### Requirement: Home Assistant authentication on ingress
-Access via the sidebar SHALL be authenticated solely by Home Assistant; the add-on SHALL NOT prompt for a Paseo password on the ingress path.
+Access via the sidebar SHALL be authenticated solely by Home Assistant; the add-on SHALL NOT prompt for a Paseo password on the ingress path. The add-on's `password` option SHALL be the only daemon password: a daemon password stored in Paseo's own configuration (set in the Paseo app or with `paseo daemon set-password`) SHALL be removed on every add-on start, with a warning in the add-on log that does not contain the password or its hash.
 
 #### Scenario: Logged-in HA user
 - **WHEN** a logged-in Home Assistant user with access to the panel opens Paseo
@@ -45,6 +45,11 @@ Access via the sidebar SHALL be authenticated solely by Home Assistant; the add-
 #### Scenario: Password configured for direct port
 - **WHEN** a Paseo password is configured for direct port access
 - **THEN** the ingress path still works without the user entering that password
+
+#### Scenario: Password set in the Paseo app
+- **WHEN** a daemon password was set in the Paseo app (for example Settings → Devices) or with `paseo daemon set-password`, and the add-on starts
+- **THEN** the add-on removes that password from Paseo's configuration and logs a warning pointing to the add-on's `password` option
+- **AND** the ingress path works without the user entering a password, including routes the daemon protects with its password
 
 ### Requirement: Ingress-only network exposure by default
 With default options, the Paseo web UI and daemon SHALL be reachable only through Home Assistant ingress; no host port SHALL be published and requests not originating from the HA ingress proxy SHALL be rejected.
