@@ -13,6 +13,10 @@
 #   Case B: no password
 #     - add-on log has the "no password" warning
 #     - :6767 from another container refuses the connection
+#   Case C: no add-on password, but a daemon password stored in Paseo's own
+#           config.json (set in the Paseo app or with `paseo daemon set-password`)
+#     - the add-on removes it on start and logs a warning (no hash in the log)
+#     - a password-protected route through ingress answers 200, not 401
 #
 # Usage: run.sh <image>
 # Env:   DP_TIMEOUT  seconds to wait for health (default 180)
@@ -32,6 +36,8 @@ SUBNET=172.30.32.0/23
 ADDON_IP=172.30.33.10
 INGRESS_PATH=/api/hassio_ingress/dptest
 PASSWORD='s3cret-pw'
+# bcrypt hash (cost 4) of 'app-set-pw', as Paseo stores a password set in the app.
+APP_PASSWORD_HASH='$2b$04$7AXljIn2dqhxMcqqhVyMWeM7Nk5bsLF6H/b9D4.GpqfFOP6s0buJq'
 FAILED=0
 WORK="$(mktemp -d)"
 
@@ -48,13 +54,14 @@ trap '[[ "${FAILED}" -ne 0 ]] && docker logs "${ADDON}" 2>&1 | tail -40 >&2; cle
 
 ccurl() { local c="$1"; shift; docker exec "${c}" curl -sS --max-time 10 "$@"; }
 
-start_addon() { # $1 = password ("" for none)
+start_addon() { # $1 = password ("" for none), $2 = optional Paseo config.json to seed
   docker rm -f "${ADDON}" >/dev/null 2>&1 || true
   if [[ -n "$1" ]]; then pw=',"password":"'"$1"'"'; else pw=""; fi
   printf '{"workspace":"/homeassistant","git_snapshot":false,"providers":["pi"],"env_vars":[],"hostnames":[],"log_level":"info","dictation":false,"voice_mode":false,"speech_provider":"local"%s}' "${pw}" > "${WORK}/options.json"
   docker create --name "${ADDON}" --network "${NET}" --ip "${ADDON_IP}" \
     -e PASEO_HA_DIRECT_PORT=6767 "${IMAGE}" >/dev/null
   local d="${WORK}/data"; rm -rf "${d}"; mkdir -p "${d}"; cp "${WORK}/options.json" "${d}/options.json"
+  if [[ -n "${2:-}" ]]; then mkdir -p "${d}/home/.paseo"; printf '%s' "$2" > "${d}/home/.paseo/config.json"; fi
   local hp="${d}"; command -v cygpath >/dev/null 2>&1 && hp="$(cygpath -m "${d}")"
   docker cp "${hp}" "${ADDON}:/data"
   docker start "${ADDON}" >/dev/null
@@ -132,6 +139,20 @@ if docker exec "${OTHER}" curl -s --max-time 5 -o /dev/null "http://${ADDON_IP}:
 else pass "B) :6767 refuses connections from another host"; fi
 code="$(ccurl "${INGRESS}" -o /dev/null -w '%{http_code}' -H "X-Ingress-Path: ${INGRESS_PATH}" "http://${ADDON}:8099/api/health" || true)"
 [[ "${code}" == 200 ]] && pass "B) ingress still works -> 200" || fail "B) ingress -> ${code}"
+
+# --- Case C: a daemon password stored by the Paseo app -----------------------------
+log "Case C: no add-on password, daemon password stored in Paseo's config.json"
+start_addon "" '{"daemon":{"auth":{"password":"'"${APP_PASSWORD_HASH}"'"}}}'
+LOGS="$(docker logs "${ADDON}" 2>&1)"
+grep -q "Removed the daemon password set in the Paseo app" <<<"${LOGS}" && pass "C) stored password removed, warning logged" \
+  || fail "C) no 'Removed the daemon password' warning"
+if grep -qF "${APP_PASSWORD_HASH}" <<<"${LOGS}"; then fail "C) password hash leaked into the add-on log"; else pass "C) password hash not in the log"; fi
+if docker exec "${ADDON}" grep -qF "${APP_PASSWORD_HASH}" /data/home/.paseo/config.json; then
+  fail "C) the password hash is still in config.json"
+else pass "C) config.json no longer holds the password"; fi
+# /api/status needs the daemon password when one is set (/api/health never does).
+code="$(ccurl "${INGRESS}" -o /dev/null -w '%{http_code}' -H "X-Ingress-Path: ${INGRESS_PATH}" "http://${ADDON}:8099/api/status" || true)"
+[[ "${code}" == 200 ]] && pass "C) ingress /api/status without credentials -> 200" || fail "C) ingress /api/status -> ${code} (want 200)"
 
 [[ "${FAILED}" -eq 0 ]] || { log "Direct-port test FAILED"; exit 1; }
 log "Direct-port test passed"

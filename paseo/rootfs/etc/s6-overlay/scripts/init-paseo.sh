@@ -79,6 +79,22 @@ elif [[ -n "${DIRECT_PORT}" ]]; then
   ph_log_warn "Port ${PASEO_HA_DAEMON_PORT} is mapped but no password is set; the daemon stays loopback-only, so the direct port refuses outside connections"
 fi
 
+# The add-on's `password` option is the only daemon password. Paseo can also store
+# one in its own config.json (Settings > Devices since Paseo 0.20, or
+# `paseo daemon set-password`); that one applies to every connection, including the
+# sidebar, where nginx only authenticates with the add-on's password, so the sidebar
+# would ask for it. Remove it on every start: the sidebar never asks for a password
+# and a restart always gets the user back in. No daemon runs yet, so this only edits
+# the file. PASEO_PASSWORD is dropped for these calls so they see the stored value.
+if stored="$(env -u PASEO_PASSWORD paseo daemon config get daemon.auth.password --home "${PASEO_HOME}" --json 2>/dev/null)" \
+   && [[ "$(jq -r '.set' <<<"${stored}" 2>/dev/null)" == true ]]; then
+  if env -u PASEO_PASSWORD paseo daemon set-password --remove --home "${PASEO_HOME}" --json >/dev/null 2>&1; then
+    ph_log_warn "Removed the daemon password set in the Paseo app: it would make the sidebar ask for it. Use the add-on's password option (with port ${PASEO_HA_DAEMON_PORT} mapped) to protect direct access."
+  else
+    ph_log_warn "Could not remove the daemon password set in the Paseo app; the sidebar may ask for it"
+  fi
+fi
+
 LOG_LEVEL="$(ph_opt .log_level info)"
 ph_env_set PASEO_LOG_CONSOLE_LEVEL "${LOG_LEVEL}"
 
