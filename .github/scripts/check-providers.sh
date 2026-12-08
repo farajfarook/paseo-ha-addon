@@ -88,8 +88,11 @@ builtin_ids="$(node -e '
 
 # Provider IDs registered by the bundled plugins. Each `*-provider` plugin returns one
 # `ProviderRegistration` from its server/provider.ts; its `id:` is the provider ID the
-# agent sees, and its `command:` is the CLI. Read the id that sits next to the label in
-# that registration, so a plugin for something else (a usage source, say) is ignored.
+# agent sees, and its `command:` is the CLI. Read the last `id:` line before the first
+# `command:` line, i.e. the id of the registration that declares the CLI. Other objects
+# in the file carry an `id:` too (mode definitions such as the "full-access" auto-accept
+# mode; since Paseo 0.20.0 Antigravity declares it above its registration), so the
+# first `id:` in the file is not necessarily the provider's.
 plugin_dir="${pkg}/dist/server/builtin-plugins"
 plugin_ids=""
 if [[ -d "${plugin_dir}" ]]; then
@@ -97,7 +100,16 @@ if [[ -d "${plugin_dir}" ]]; then
     [[ -d "${provider_pkg}" ]] || continue
     registration="${provider_pkg}/server/provider.ts"
     [[ -f "${registration}" ]] || continue
-    plugin_ids+="$(sed -n 's/^ *id: "\([a-z0-9-]*\)",$/\1/p' "${registration}" | head -n1)"$'\n'
+    id="$(awk '
+      /^ *id: "[a-z0-9-]+",$/ { last = $0; sub(/^ *id: "/, "", last); sub(/",$/, "", last) }
+      /^ *command: \[/ { if (last != "") print last; exit }
+    ' "${registration}")"
+    if [[ -z "${id}" ]]; then
+      echo "ERROR: no provider id before a command: line in ${registration#"${pkg}/"}" >&2
+      echo "If upstream changed how provider plugins register, update the plugin-provider extraction in $0." >&2
+      exit 1
+    fi
+    plugin_ids+="${id}"$'\n'
   done
 fi
 plugin_ids="$(printf '%s' "${plugin_ids}" | grep -v '^$' | sort -u || true)"
