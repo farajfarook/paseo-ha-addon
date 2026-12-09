@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.3-1
+
+- Bundled Paseo **0.20.3** (was 0.20.2). New in Paseo: you can pin usage balances such as Claude extra usage, Codex credits and OpenRouter spend in the sidebar, and MCP tool calls and approval cards now show the MCP server and tool name. Fixes: Codex agents accept new prompts after a Stop that Codex did not finish (a second Stop ends a stuck Codex process), OpenCode v2 agents ask before running Paseo tools when an `ask` permission rule applies, opening a workspace from History no longer jumps back to the previous one, and voice playback from an OpenAI-compatible TTS server that returns PCM at another sample rate no longer plays slow and low.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.8.0** when this version was released).
+
 ## 0.20.2-1
 
 - Bundled Paseo **0.20.2** (was 0.19.3, includes 0.20.0 and 0.20.1). New in Paseo: LaTeX math renders in chats, plans, file previews and pull requests; a fast workspace switcher (tap `Ctrl+Tab` for the last workspace, hold it to pick a recent one; `` Alt+` `` on web); Command Center sub-lists for models, profiles, files and themes; and a faster first load, because the web app now loads languages, Mermaid diagrams, the terminal and file panels only when you need them. Large WebSocket messages are compressed, which cuts sync and diff traffic. Agents can no longer approve their own permissions or raise their own access through Paseo's agent tools, and new worktrees without a base branch now start from the remote default branch instead of a stale local one. If you also use the Paseo desktop or mobile app, update it too.
