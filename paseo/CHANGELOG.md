@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.1-1
+
+- Bundled Paseo **0.21.1** (was 0.20.3, includes 0.21.0). New in Paseo: a redesigned mobile sidebar and a calmer desktop layout (Search and New workspace in a top bar, Schedules in the footer, foldable or flat sidebar sections), a **Waiting** status for agents waiting on background tasks, subagents or pull request watches, subagent rows that show the workspace, pull request and CI status of agents in other workspaces, tool policies (preapproved tools) on every agent provider, and a new Nikus dark theme. The global **History** page is gone: reopen archived workspaces from the **Archived** section at the bottom of the sidebar and archived agents from each workspace's menu or the Command Center. Paseo now opens straight on **New workspace** when no workspace is active. Security: agents talk to Paseo's own MCP tools with a token for each agent instead of one shared token.
+- Updated the bundled GitHub CLI (`gh`) to **2.107.0** (was 2.106.1). Agents can create SHA-256 repositories (`gh repo create --hash-algorithm sha256`, a GitHub public preview) and attach images or videos to pull request reviews (`gh pr review --attach`).
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.9.1** when this version was released).
+
 ## 0.20.3-1
 
 - Bundled Paseo **0.20.3** (was 0.20.2). New in Paseo: you can pin usage balances such as Claude extra usage, Codex credits and OpenRouter spend in the sidebar, and MCP tool calls and approval cards now show the MCP server and tool name. Fixes: Codex agents accept new prompts after a Stop that Codex did not finish (a second Stop ends a stuck Codex process), OpenCode v2 agents ask before running Paseo tools when an `ask` permission rule applies, opening a workspace from History no longer jumps back to the previous one, and voice playback from an OpenAI-compatible TTS server that returns PCM at another sample rate no longer plays slow and low.
