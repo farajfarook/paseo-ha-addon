@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.2-1
+
+- Bundled Paseo **0.21.2** (was 0.21.1). New in Paseo: archived workspaces and agents share one **Archived** tab in the Command Center (the **Archived** button in the sidebar footer), desktop and web show where a chat link goes on hover and add an outline of your prompts to long chats, and the mobile sidebar shows the usage summary. Fixes: Enter sends messages again in narrow windows, **Remove project** and **Archive workspace** now say when they stop running agents, agents no longer disappear from the list after a power loss, Codex sleep steps show in the chat, and Pi agents in voice mode can speak again. Security: updated dependencies, and the daemon no longer serves its unused `/public` route.
+- A `password` option of only spaces now counts as no password: the add-on logs a warning and keeps the direct port closed. Paseo 0.21.2 would refuse to start with such a password, and older versions left the direct port open without one. If you use the direct port, set a real password.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.1-1
 
 - Bundled Paseo **0.21.1** (was 0.20.3, includes 0.21.0). New in Paseo: a redesigned mobile sidebar and a calmer desktop layout (Search and New workspace in a top bar, Schedules in the footer, foldable or flat sidebar sections), a **Waiting** status for agents waiting on background tasks, subagents or pull request watches, subagent rows that show the workspace, pull request and CI status of agents in other workspaces, tool policies (preapproved tools) on every agent provider, and a new Nikus dark theme. The global **History** page is gone: reopen archived workspaces from the **Archived** section at the bottom of the sidebar and archived agents from each workspace's menu or the Command Center. Paseo now opens straight on **New workspace** when no workspace is active. Security: agents talk to Paseo's own MCP tools with a token for each agent instead of one shared token.

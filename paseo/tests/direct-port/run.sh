@@ -17,6 +17,10 @@
 #           config.json (set in the Paseo app or with `paseo daemon set-password`)
 #     - the add-on removes it on start and logs a warning (no hash in the log)
 #     - a password-protected route through ingress answers 200, not 401
+#   Case D: a password of only whitespace (spaces and U+00A0)
+#     - treated as no password: warning logged, the daemon starts (Paseo 0.21.2+
+#       refuses a blank PASEO_PASSWORD) and stays loopback-only
+#     - ingress still works
 #
 # Usage: run.sh <image>
 # Env:   DP_TIMEOUT  seconds to wait for health (default 180)
@@ -153,6 +157,26 @@ else pass "C) config.json no longer holds the password"; fi
 # /api/status needs the daemon password when one is set (/api/health never does).
 code="$(ccurl "${INGRESS}" -o /dev/null -w '%{http_code}' -H "X-Ingress-Path: ${INGRESS_PATH}" "http://${ADDON}:8099/api/status" || true)"
 [[ "${code}" == 200 ]] && pass "C) ingress /api/status without credentials -> 200" || fail "C) ingress /api/status -> ${code} (want 200)"
+
+# --- Case D: a password of only whitespace ----------------------------------------
+# Spaces and a no-break space (U+00A0, UTF-8 c2 a0): Paseo's trim() counts both as
+# whitespace; bash's [[:space:]] may not count U+00A0, depending on the locale.
+log "Case D: password of only whitespace, port 6767 mapped"
+start_addon $' \xc2\xa0 '
+LOGS="$(docker logs "${ADDON}" 2>&1)"
+if grep -q "password option contains only whitespace" <<<"${LOGS}"; then pass "D) blank password warning logged"
+else fail "D) no 'password option contains only whitespace' warning"; fi
+if grep -q "mapped but no password is set" <<<"${LOGS}"; then pass "D) treated as no password"
+else fail "D) no 'mapped but no password' warning"; fi
+if grep -q "PASEO_PASSWORD contains only whitespace" <<<"${LOGS}"; then
+  fail "D) the daemon got a blank PASEO_PASSWORD"
+else pass "D) the daemon did not get a blank PASEO_PASSWORD"; fi
+if docker exec "${OTHER}" curl -s --max-time 5 -o /dev/null "http://${ADDON_IP}:6767/api/status"; then
+  fail "D) :6767 reachable from another host with a blank password"
+else pass "D) :6767 refuses connections from another host"; fi
+code="$(ccurl "${INGRESS}" -o /dev/null -w '%{http_code}' -H "X-Ingress-Path: ${INGRESS_PATH}" "http://${ADDON}:8099/api/status" || true)"
+if [[ "${code}" == 200 ]]; then pass "D) ingress /api/status -> 200"
+else fail "D) ingress /api/status -> ${code} (want 200)"; fi
 
 [[ "${FAILED}" -eq 0 ]] || { log "Direct-port test FAILED"; exit 1; }
 log "Direct-port test passed"
