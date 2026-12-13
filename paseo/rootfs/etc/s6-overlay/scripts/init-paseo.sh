@@ -54,10 +54,13 @@ ph_env_set PASEO_HA_WORKSPACE "${WORKSPACE}"
 # password. With both, the daemon listens on 0.0.0.0 for the Paseo apps/CLI and
 # nginx authenticates upstream (see 50-nginx.sh) so ingress stays password-free.
 PASSWORD="$(ph_opt .password)"
-# A password of only blanks is no password. Paseo 0.21.2 and later refuse to start
-# with such a PASEO_PASSWORD, and older releases ran the direct port without one.
-if [[ -n "${PASSWORD}" && -z "${PASSWORD//[[:space:]]/}" ]]; then
-  ph_log_warn "The password option contains only spaces; it is treated as empty"
+# A password of only whitespace is no password. Paseo 0.21.2 and later refuse to
+# start with such a PASEO_PASSWORD, and older releases ran the direct port without
+# one. Checked with JavaScript's trim(), the daemon's own definition of whitespace
+# (it also covers U+00A0 and U+FEFF, which bash's [[:space:]] does not). The value
+# goes through the environment, never the command line.
+if [[ -n "${PASSWORD}" ]] && PH_PASSWORD="${PASSWORD}" node -e 'process.exit(process.env.PH_PASSWORD.trim() === "" ? 0 : 1)'; then
+  ph_log_warn "The password option contains only whitespace; it is treated as empty"
   PASSWORD=""
 fi
 DIRECT_PORT=""

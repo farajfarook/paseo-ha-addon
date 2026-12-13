@@ -6,9 +6,9 @@ Before 0.21.2 the same option was worse: Paseo trimmed the value to an empty str
 
 ## What Changes
 
-- `init-paseo.sh`: a `password` option made only of whitespace is treated as empty, with a warning in the add-on log ("The password option contains only spaces; it is treated as empty"). The rest of the direct-port logic is unchanged, so with port 6767 mapped the add-on logs the existing "mapped but no password" warning and keeps the daemon loopback-only. `PASEO_PASSWORD` is not set, so the daemon starts.
+- `init-paseo.sh`: a `password` option made only of whitespace is treated as empty, with a warning in the add-on log ("The password option contains only whitespace; it is treated as empty"). Whitespace is decided with JavaScript's `trim()` (the value passed to `node` through the environment, not the command line), the same definition Paseo uses, so characters such as U+00A0 and U+FEFF count as blank too; bash's `[[:space:]]` does not cover them in every locale (CodeRabbit, PR #62). The rest of the direct-port logic is unchanged, so with port 6767 mapped the add-on logs the existing "mapped but no password" warning and keeps the daemon loopback-only. `PASEO_PASSWORD` is not set, so the daemon starts.
 - DOCS.md (Remote access): a password of only spaces counts as no password.
-- Direct-port test: new case D starts the add-on with a password of three spaces and the port mapped, and checks the two warnings, that the daemon did not get a blank `PASEO_PASSWORD`, that port 6767 refuses another host, and that `/api/status` works through the ingress.
+- Direct-port test: new case D starts the add-on with a password of spaces and a no-break space (U+00A0) and the port mapped, and checks the two warnings, that the daemon did not get a blank `PASEO_PASSWORD`, that port 6767 refuses another host, and that `/api/status` works through the ingress.
 
 Decision (unattended release run): treating a blank password as none matches what users get with an empty option and the existing "Direct port without password" scenario. Trimming a password that has other characters is not part of this change: Paseo already trimmed it before 0.21.2, so nothing about it changes in this release.
 

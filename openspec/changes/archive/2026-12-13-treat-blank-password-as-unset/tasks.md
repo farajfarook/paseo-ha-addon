@@ -6,6 +6,6 @@
 - [x] 1.3 CHANGELOG line for users who set a blank password
 
 ## 2. Tests
-- [x] 2.1 direct-port case D (password of three spaces, port mapped): warnings, no blank PASEO_PASSWORD, :6767 closed to other hosts, ingress /api/status 200
+- [x] 2.1 direct-port case D (password of spaces and U+00A0, port mapped): warnings, no blank PASEO_PASSWORD, :6767 closed to other hosts, ingress /api/status 200
 - [x] 2.2 Negative check: case D fails with the old init-paseo.sh on the 0.21.2 image
 - [x] 2.3 shellcheck, direct-port suite passes
