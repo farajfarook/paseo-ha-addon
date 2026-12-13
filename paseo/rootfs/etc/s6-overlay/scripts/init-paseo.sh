@@ -54,6 +54,12 @@ ph_env_set PASEO_HA_WORKSPACE "${WORKSPACE}"
 # password. With both, the daemon listens on 0.0.0.0 for the Paseo apps/CLI and
 # nginx authenticates upstream (see 50-nginx.sh) so ingress stays password-free.
 PASSWORD="$(ph_opt .password)"
+# A password of only blanks is no password. Paseo 0.21.2 and later refuse to start
+# with such a PASEO_PASSWORD, and older releases ran the direct port without one.
+if [[ -n "${PASSWORD}" && -z "${PASSWORD//[[:space:]]/}" ]]; then
+  ph_log_warn "The password option contains only spaces; it is treated as empty"
+  PASSWORD=""
+fi
 DIRECT_PORT=""
 if bashio::addon.available 2>/dev/null; then
   DIRECT_PORT="$(bashio::addon.port '6767' 2>/dev/null || true)"

@@ -178,8 +178,9 @@ Leave `relay` **unset** if you want the state to be yours to toggle inside Paseo
 persists across restarts). Set it to `true`/`false` to lock it from the add-on options.
 
 For the direct port, also add any public DNS name you use to `hostnames`, otherwise the
-daemon rejects the request with "Host not allowed". Without a password the port stays
-closed even when mapped — the add-on logs a warning and the daemon remains loopback-only.
+daemon rejects the request with "Host not allowed". Without a password (a password of
+only spaces counts as none) the port stays closed even when mapped — the add-on logs a
+warning and the daemon remains loopback-only.
 The sidebar path never asks for the password: nginx authenticates to the daemon for you.
 
 The add-on's `password` option is the only daemon password. Paseo 0.20 and later can
