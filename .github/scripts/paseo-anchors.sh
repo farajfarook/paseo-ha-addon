@@ -66,7 +66,6 @@ report() { # report <server-package-dir> <protocol-package-dir>
   count 'server: hint injected before </head>'           '</head>'                   "${s}/dist/server/server/web-ui.js"
   count 'server: useTls in the hint'                     'useTls'                    "${s}/dist/server/server/web-ui.js"
   count 'server: "/public/" literal'                     '"/public/'                 "${s}/dist/server/server/web-ui.js"
-  count 'server: app.use("/public")'                     'use\("/public'             "${s}/dist/server/server/bootstrap.js"
   count 'server: GET /api/health route'                  'get\("/api/health'         "${s}/dist/server/server/bootstrap.js"
   count 'protocol: buildDaemonWebSocketUrl'              'buildDaemonWebSocketUrl'   "${endpoints}"
   count 'protocol: hard-coded "/ws" path'                '"/ws'                      "${endpoints}"
