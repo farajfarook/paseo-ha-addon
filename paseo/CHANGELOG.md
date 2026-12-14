@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.3-1
+
+- Bundled Paseo **0.21.3** (was 0.21.2), a bug-fix release. Fixes: finished turns no longer stay expanded while you scroll up during a running agent, Command Center results and their highlight no longer jump while you type, the **Agent finished** alert waits until a lead agent's subagents are done, reopening **New workspace** during a creation no longer makes a second workspace and agent, voice mode no longer cuts off spoken replies longer than 60 seconds on Claude Code and Pi, Codex turns with large generated images no longer fail, and hidden prompts such as Grok background task reminders no longer show as your messages.
+- Dictation now lets the speech engine detect the spoken language when no dictation language is set; before, it assumed English. To keep a fixed language, add `PASEO_DICTATION_LANGUAGE` (e.g. `en`) to `env_vars`.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.2-1
 
 - Bundled Paseo **0.21.2** (was 0.21.1). New in Paseo: archived workspaces and agents share one **Archived** tab in the Command Center (the **Archived** button in the sidebar footer), desktop and web show where a chat link goes on hover and add an outline of your prompts to long chats, and the mobile sidebar shows the usage summary. Fixes: Enter sends messages again in narrow windows, **Remove project** and **Archive workspace** now say when they stop running agents, agents no longer disappear from the list after a power loss, Codex sleep steps show in the chat, and Pi agents in voice mode can speak again. Security: updated dependencies, and the daemon no longer serves its unused `/public` route.
