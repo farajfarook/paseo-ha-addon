@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.4-1
+
+- Bundled Paseo **0.21.4** (was 0.21.3), a bug-fix release. Fixes: sending a prompt to an agent with a long history no longer stalls for seconds, cleared or stale provider options no longer block switching providers in an existing chat, web chats no longer jump upward when you come back to a hidden tab, closing a tab in a split pane keeps focus in that pane, Codex lists every available model instead of only the first page, Pi no longer drops prompts sent during `/compact`, the Antigravity provider recovers from a failed version check without a restart, and pull request watches report passing checks and merge-queue removals correctly.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.3-1
 
 - Bundled Paseo **0.21.3** (was 0.21.2), a bug-fix release. Fixes: finished turns no longer stay expanded while you scroll up during a running agent, Command Center results and their highlight no longer jump while you type, the **Agent finished** alert waits until a lead agent's subagents are done, reopening **New workspace** during a creation no longer makes a second workspace and agent, voice mode no longer cuts off spoken replies longer than 60 seconds on Claude Code and Pi, Codex turns with large generated images no longer fail, and hidden prompts such as Grok background task reminders no longer show as your messages.
