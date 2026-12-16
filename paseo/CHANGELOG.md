@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.5-1
+
+- Bundled Paseo **0.21.5** (was 0.21.4), a bug-fix release. Fixes: tall agent question cards scroll inside the card with **Dismiss** and **Submit** kept in view, notices or plugin items arriving mid-stream no longer split a streamed reply into separate messages, OMP agents no longer exit mid-turn during long streamed replies, closing an idle OMP session no longer stops the shared OMP daemon for other OMP sessions, plugin copy buttons work when the web UI is opened over plain HTTP (such as the direct port), and the **Installed** plugins tab shows localized descriptions. The withdrawn Agoragentic entry is gone from **Add provider**.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.4-1
 
 - Bundled Paseo **0.21.4** (was 0.21.3), a bug-fix release. Fixes: sending a prompt to an agent with a long history no longer stalls for seconds, cleared or stale provider options no longer block switching providers in an existing chat, web chats no longer jump upward when you come back to a hidden tab, closing a tab in a split pane keeps focus in that pane, Codex lists every available model instead of only the first page, Pi no longer drops prompts sent during `/compact`, the Antigravity provider recovers from a failed version check without a restart, and pull request watches report passing checks and merge-queue removals correctly.
