@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.5-2
+
+- Updated the bundled GitHub CLI (`gh`) to **2.108.0** (was 2.107.0). It fixes two security issues: `gh codespace cp` could read a local file name starting with `-` as an option, and a script extension could redirect `gh extension upgrade` to another installed extension. `gh skill install` is much faster, and `gh event listen` can now wait for new pull request comments (GitHub Event Streams is a preview that GitHub has to enable for your account).
+- A new `gh auth login` now gets an expiring token that `gh` refreshes on its own. Existing logins and a `GH_TOKEN` or `GITHUB_TOKEN` in `env_vars` are not affected. The add-on keeps the login in `/data` and uses `gh` as git's credential helper for GitHub, so agents can keep pushing after the first token expires. Each refresh replaces the old token, so after restoring a Home Assistant backup made before the last refresh, `gh` may ask you to run `gh auth login` again. To keep a token that does not expire, sign in with `gh auth login --no-expiring`.
+- Bundled Paseo **0.21.5** is unchanged. Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.5-1
 
 - Bundled Paseo **0.21.5** (was 0.21.4), a bug-fix release. Fixes: tall agent question cards scroll inside the card with **Dismiss** and **Submit** kept in view, notices or plugin items arriving mid-stream no longer split a streamed reply into separate messages, OMP agents no longer exit mid-turn during long streamed replies, closing an idle OMP session no longer stops the shared OMP daemon for other OMP sessions, plugin copy buttons work when the web UI is opened over plain HTTP (such as the direct port), and the **Installed** plugins tab shows localized descriptions. The withdrawn Agoragentic entry is gone from **Add provider**.
