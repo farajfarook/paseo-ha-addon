@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.6-1
+
+- Bundled Paseo **0.21.6** (was 0.21.5), a bug-fix release. Fixes: Paseo no longer fails to start when a saved workspace label has an unsupported color (the label falls back to violet and keeps its name and assignments), voice mode no longer drops spoken replies that arrive while you are talking, the web terminal no longer leaks color query replies into programs such as Pi, Claude Code terminals no longer stay marked as working while waiting at a permission or question dialog, `Ctrl+/` (or `Cmd+/`) toggles comments in the file editor for TypeScript, Python, YAML and other languages, Codex follow-up messages no longer appear twice, OMP turns no longer get stuck running when the model stops sending events, `paseo run --output-schema` works with plugin providers such as Muse, and GitLab and Gitea merge request errors name the unexpected response field.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.21.5-2
 
 - Updated the bundled GitHub CLI (`gh`) to **2.108.0** (was 2.107.0). It fixes two security issues: `gh codespace cp` could read a local file name starting with `-` as an option, and a script extension could redirect `gh extension upgrade` to another installed extension. `gh skill install` is much faster, and `gh event listen` can now wait for new pull request comments (GitHub Event Streams is a preview that GitHub has to enable for your account).
