@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.1-1
+
+- Bundled Paseo **0.22.1** (was 0.22.0), a bug-fix release. Fixes: Antigravity agents are no longer interrupted when a session with nested subagents is resumed or a subagent is closed while its own subagent is still being found, chats no longer jump to an older turn before showing the latest messages when you switch to a chat that is more than one page behind, and the iOS and Android apps no longer briefly show blank messages or a blank chat.
+- Updated the bundled `ha` CLI to **6.2.0** (was 6.1.1). `ha backups freeze` and `ha backups thaw` now wait up to 10 minutes instead of 30 seconds, and the help and shell completion of `ha network update --wifi-auth` offer `sae` for WPA3-Personal networks (on a Supervisor that supports it).
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.22.0-1
 
 - Bundled Paseo **0.22.0** (was 0.21.6), a feature release. You can start a task without picking a repository (such workspaces are listed under **No project** in the sidebar), Paseo checks for uncommitted changes and running agents before archiving a workspace or removing a project, daemon startup and Git refreshes are faster, Pi agents get Paseo's tools natively, and there are many fixes for Claude Code, Codex, Pi, Oh My Pi, OpenCode, Antigravity and Muse.
