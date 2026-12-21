@@ -328,8 +328,11 @@ docker exec "${C}" grep -q '/data/agents/bin/muse' /run/paseo-ha/daemon.env && p
 docker exec "${C}" test -e /data/agents/bin/muse/.stub-extra && pass "the installer's other files land in the provider directory" || fail "unexpected install layout"
 
 echo "== a script provider whose CLI runs is never reinstalled"
-run_hook '["muse","antigravity","fx","goose"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}"
+# All six stay selected here, so the next step's deselection is what removes Hermes
+# and Mistral Vibe (after their home fixtures exist).
+run_hook '["muse","antigravity","fx","goose","hermes","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=x86_64
 log_has 'Installing provider (muse|antigravity|fx|goose|hermes|mistral-vibe) from' && fail "a running script provider was reinstalled" || pass "no reinstall while the CLI runs"
+log_has 'Removing provider' && fail "a selected script provider was removed: $(docker exec "${C}" grep -m1 'Removing provider' /tmp/hook.log)" || pass "no selected script provider removed"
 
 echo "== a self-updated script provider keeps working, and its new version is recorded"
 docker exec "${C}" sh -c 'printf "#!/bin/sh\necho 1.5.0\n" > /data/agents/bin/muse/muse'
@@ -338,6 +341,7 @@ docker exec "${C}" sh -c 'mkdir -p /data/home/.vibe; echo MISTRAL_API_KEY=x > /d
 run_hook '["muse"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}"
 stamp_has "muse=muse@1.5.0" && pass "the version the CLI now reports is stamped" || fail "self-updated version not recorded"
 log_has 'Installing provider muse from' && fail "a self-updated provider was reinstalled" || pass "no install for a self-updated CLI"
+log_has 'Removing provider hermes' && log_has 'Removing provider mistral-vibe' && pass "hermes and mistral-vibe removed by this start's deselection" || fail "hermes or mistral-vibe not removed by this start"
 expect_enabled muse=true antigravity=false fx=false goose=false hermes=false mistral-vibe=false
 docker exec "${C}" test -e /data/agents/bin/mistral-vibe && fail "mistral-vibe directory kept after deselection" || pass "mistral-vibe directory (uv, tool and Python) removed on deselection"
 docker exec "${C}" test -f /data/home/.vibe/.env && pass "mistral-vibe sign-in and settings under /data/home/.vibe kept" || fail "mistral-vibe home removed"

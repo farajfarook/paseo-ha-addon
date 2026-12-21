@@ -19,6 +19,6 @@
 
 ## 4. Tests
 - [x] 4.1 `paseo/tests/providers/run.sh`: stub installer handles Mistral Vibe; all-provider assertions include `mistral-vibe`; install, stamp, summary, PATH, installer exit 0, deselection (directory removed, `/data/home/.vibe` kept), reinstall after deleting the directory, aarch64 skip
-- [x] 4.2 Negative checks: the providers test fails a hook that keeps the HA index variables, drops a uv location or skips the architecture check
+- [x] 4.2 Negative checks: the providers test fails a hook that keeps the HA index variables, drops a uv location, skips the architecture check or deletes `/data/home/.vibe` on deselection (Hermes and Mistral Vibe stay selected until the step that deselects them, after their home fixtures exist)
 - [x] 4.3 shellcheck and `bash -n` on the hook and the test; providers suite passes on the built image
 - [x] 4.4 Live check on the built image with `providers: [pi, mistral-vibe]`: the real installer runs through the hook, the start log names `mistral-vibe vibe-acp 3.2.7`, nothing is written to `~/.local` or `~/.config/uv`, `paseo provider ls` lists it Enabled, a `paseo run --provider mistral-vibe` turn against a local OpenAI-compatible mock completes (`PONG`), `MISTRAL_API_KEY` in `env_vars` makes it `available`; with `providers: [pi]` the directory is removed and `/data/home/.vibe` kept; with `PASEO_HA_TEST_ARCH=aarch64` nothing is downloaded and it stays disabled
