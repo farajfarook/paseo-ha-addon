@@ -81,7 +81,7 @@ proved people want this. This add-on is the next step:
 | Agents | Claude Code only | 12, selectable, mixed |
 | Interface | `ttyd` terminal in an iframe | Paseo web UI: chat, diffs, files, terminals, voice |
 | Mobile | terminal in a phone browser | Paseo mobile apps via relay, or the web UI |
-| Agent version | baked into the image | npm agents: latest stable on every start, auto-rollback; Muse Code, Antigravity, fx: self-updating; goose: rerun its installer; Hermes: `hermes update`; Mistral Vibe: reinstall on restart |
+| Agent version | baked into the image | npm agents: latest stable on every start, auto-rollback; Muse Code, Antigravity, fx: self-updating; goose: rerun its installer; Hermes: `hermes update`; Mistral Vibe: delete its install folder, then restart |
 | HA awareness | manual | HA APIs and `ha` CLI for all; HA MCP server and bundled skill for the agents the add-on configures |
 | Safety net | none | config check before reload, optional git snapshots |
 | Other add-on configs | usually not mounted | `/addon_configs` read-write |
