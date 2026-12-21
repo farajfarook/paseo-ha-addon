@@ -11,8 +11,8 @@ agent can read and edit your Home Assistant configuration and check its work aga
 live API instead of guessing.
 
 Pick the agents you want in the `providers` option (Pi, Claude, Codex, Copilot, OpenCode,
-Oh My Pi, Muse Code, Antigravity, fx, goose, Hermes; Pi by default). On every start the add-on
-installs the latest stable release of each selected npm CLI, installs the five remaining ones with
+Oh My Pi, Muse Code, Antigravity, fx, goose, Hermes, Mistral Vibe; Pi by default). On every start the add-on
+installs the latest stable release of each selected npm CLI, installs the six remaining ones with
 their vendor's own installer, and enables each in Paseo. The first start needs internet access.
 
 ## Table of contents
@@ -94,7 +94,7 @@ add-on start.
 |---|---|---|
 | `workspace` | string, `/homeassistant` | Directory new terminals and agent sessions start in. Created if missing. Set it to another mapped path (e.g. `/share/paseo`) to work somewhere else by default. |
 | `git_snapshot` | boolean, `false` | Keep `/homeassistant` under git for review and rollback. See [Git snapshots](#git-snapshots-and-rollback). |
-| `providers` | list of `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `muse`, `antigravity`, `fx`, `goose`, `hermes`; default `[pi]` | The agent providers to offer, using Paseo's own provider IDs (`omp` is Oh My Pi, `muse` is Muse Code, `fx` is Vercel Labs' fx, `hermes` is Nous Research's Hermes Agent). Selected providers have their CLI installed into `/data/agents` and are enabled in Paseo; every other provider is uninstalled and disabled. `claude`, `codex`, `copilot`, `opencode`, `pi` and `omp` are installed from npm at their latest stable release; `muse`, `antigravity`, `fx`, `goose` and `hermes` are installed by their vendor's installer, which runs once (Muse Code is a ~336 MB download, goose ~160 MB, Hermes about 2 GB with its own Python and Node.js runtime), and the CLI updates itself afterwards (goose is updated by running its installer again, Hermes with `hermes update`, see [Which versions are installed](#which-versions-are-installed)). Pi is installed the same way as the npm ones and is selected by default. A working `muse`, `antigravity`, `fx`, `goose` or `hermes` CLI is never downloaded again; an npm provider is downloaded again only when a newer stable release is out. A failed install only disables that provider. See [Agent providers](#agent-providers). |
+| `providers` | list of `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `muse`, `antigravity`, `fx`, `goose`, `hermes`, `mistral-vibe`; default `[pi]` | The agent providers to offer, using Paseo's own provider IDs (`omp` is Oh My Pi, `muse` is Muse Code, `fx` is Vercel Labs' fx, `hermes` is Nous Research's Hermes Agent, `mistral-vibe` is Mistral Vibe, on amd64 only). Selected providers have their CLI installed into `/data/agents` and are enabled in Paseo; every other provider is uninstalled and disabled. `claude`, `codex`, `copilot`, `opencode`, `pi` and `omp` are installed from npm at their latest stable release; `muse`, `antigravity`, `fx`, `goose`, `hermes` and `mistral-vibe` are installed by their vendor's installer, which runs once (Muse Code is a ~336 MB download, goose ~160 MB, Hermes about 2 GB with its own Python and Node.js runtime, Mistral Vibe about 630 MB with its own Python), and the CLI updates itself afterwards (goose is updated by running its installer again, Hermes with `hermes update`, Mistral Vibe by deleting `/data/agents/bin/mistral-vibe` and restarting, see [Which versions are installed](#which-versions-are-installed)). Pi is installed the same way as the npm ones and is selected by default. A working `muse`, `antigravity`, `fx`, `goose`, `hermes` or `mistral-vibe` CLI is never downloaded again; an npm provider is downloaded again only when a newer stable release is out. A failed install only disables that provider. See [Agent providers](#agent-providers). |
 | `env_vars` | list of `{name, value}`, `[]` | Environment variables exported to the daemon and therefore to every agent — e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. **Only the names are logged, never the values.** |
 | `password` | string, empty | Password required for direct-port access. It is never asked for on the sidebar/ingress path. See [Relay vs. direct port](#remote-access-relay-vs-direct-port). |
 | `hostnames` | list of strings, `[]` | Extra DNS names the daemon accepts on the direct port (`PASEO_HOSTNAMES`), e.g. `paseo.example.com`, when you reach HA through a proxy or a custom name. |
@@ -192,13 +192,14 @@ gets you back into the sidebar. To protect direct access, set `password` here in
 ## Agent providers
 
 The `providers` option lists the same providers Paseo supports — its six built-in ones
-plus the five it ships as bundled plugins. The one exception is Hoplite, a sponsored
+plus the six it ships as bundled plugins. The one exception is Hoplite, a sponsored
 provider bundled with Paseo 0.11.3 and later: the add-on does not offer it, does not
 install its CLI and never enables it, so Paseo leaves it out. fx (Paseo 0.16.0 and later),
 goose (Paseo 0.17.0 and later) and Hermes (Paseo 0.17.4 and later) are providers Paseo only lists
 once they are configured;
 the add-on configures them on every start, so you select them here instead of adding them
-from Paseo's provider catalog.
+from Paseo's provider catalog. Mistral Vibe (Paseo 0.22.2 and later) is listed by Paseo on its
+own; like every provider, it is enabled only while it is selected here.
 
 | ID | Agent | Installed from |
 |---|---|---|
@@ -213,6 +214,7 @@ from Paseo's provider catalog.
 | `fx` | fx (Vercel Labs) | the vendor's installer, `https://fx.sh/setup.sh`, into `/data/agents/bin/fx` (sign in with `fx login` in a terminal, or set `AI_GATEWAY_API_KEY` in `env_vars`) |
 | `goose` | goose (AAIF, formerly Block) | the vendor's installer, `https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh`, into `/data/agents/bin/goose` (its musl build; set up a model provider with `goose configure` in a terminal, or set `GOOSE_PROVIDER`, `GOOSE_MODEL` and that provider's API key in `env_vars`) |
 | `hermes` | Hermes Agent (Nous Research) | the vendor's installer, `https://hermes-agent.nousresearch.com/install.sh`, which clones Hermes into `/data/agents/bin/hermes/hermes-agent` and keeps its own Python and Node.js runtime in `/data/home/.hermes` (choose a model provider with `hermes setup` or `hermes model` in a terminal, or set that provider's API key, e.g. `OPENROUTER_API_KEY`, in `env_vars`) |
+| `mistral-vibe` | Mistral Vibe (Mistral AI) | the vendor's installer, `https://mistral.ai/vibe/install.sh`, which installs uv, its own Python and Mistral Vibe into `/data/agents/bin/mistral-vibe` (amd64 only; sign in with `vibe --setup` in a terminal, or set `MISTRAL_API_KEY` in `env_vars`) |
 
 On every start the add-on installs the selected providers, removes the deselected ones and
 sets each provider's enabled flag in Paseo. A provider is enabled only if it is selected
@@ -275,6 +277,20 @@ No agent CLI is part of the add-on image, and the add-on does not pin their vers
   Deselecting `hermes` deletes `/data/agents/bin/hermes`; `/data/home/.hermes` holds your
   Hermes settings and sessions as well as its runtime, so it is kept like any login (about
   1 GB). Delete that folder in a terminal if you no longer want Hermes and need the space.
+- **Mistral Vibe is installed the same way but does not update itself.** Its installer puts uv,
+  a Python 3.14 runtime and Mistral Vibe (about 630 MB in all) into
+  `/data/agents/bin/mistral-vibe`, without touching your shell profile or `~/.local`. Mistral Vibe
+  has no update command, so it stays at the version first installed. To update it, delete
+  that folder in a Paseo terminal and restart the add-on: the start then installs the latest
+  release (about half a minute) and logs its version.
+
+  ```sh
+  rm -rf /data/agents/bin/mistral-vibe
+  ```
+
+  Your sign-in, settings and sessions are in `/data/home/.vibe` and are kept. Mistral publishes
+  its Alpine (musl) build for amd64 (x86_64) only, so on an aarch64 machine the add-on does not
+  download it and leaves `mistral-vibe` disabled (see [Troubleshooting](#troubleshooting)).
 - The start log has a `Providers: ...` line with each enabled provider's version.
 - **Updating from Paseo's provider settings.** Paseo 0.17.0 and later show each provider's
   installed version and can offer to update Pi, Copilot, OpenCode and Oh My Pi from the app.
@@ -289,13 +305,13 @@ installed it (until you remove it from `providers`). To authenticate:
 
 1. Open Paseo from the sidebar and start a terminal session.
 2. Run the agent's login flow, e.g. `pi` (then its auth command), `claude`, `codex login`,
-   `copilot login`, `opencode auth login`, `muse`, `agy`, `fx login`, `goose configure` or
-   `hermes setup`.
+   `copilot login`, `opencode auth login`, `muse`, `agy`, `fx login`, `goose configure`,
+   `hermes setup` or `vibe --setup`.
 3. Or skip interactive login entirely by putting the provider key in `env_vars` (for
    example `ANTHROPIC_API_KEY`).
 
 Credentials are stored under `/data/home` (`~/.claude`, `~/.codex`, `~/.pi/agent`, `~/.fx`,
-`~/.config`, `~/.local/...`), which is persistent, private to the add-on, and included in
+`~/.vibe`, `~/.config`, `~/.local/...`), which is persistent, private to the add-on, and included in
 HA backups. They are never written to the editable `/config` folder.
 
 All agent CLIs come from the `providers` option. The npm ones are installed with npm into
@@ -622,13 +638,14 @@ Open the add-on **Log** tab. The daemon's own output is there too.
 | `A password is set but port 6767 is not mapped...` | Harmless: the password only applies to the direct port. Ingress never asks for it. |
 | `Removed the daemon password set in the Paseo app...` | A password set in Paseo (Settings → Devices or `paseo daemon set-password`) was removed so the sidebar keeps working without one. Use the add-on's `password` option for direct access. |
 | `Local speech engine (sherpa-onnx-node) cannot load on this platform` | Dictation and voice mode were turned off and nothing was downloaded. Use `speech_provider: openai` with `OPENAI_API_KEY` in `env_vars`. |
-| `Provider <id> could not be installed or does not run on <arch>` | That provider is disabled in Paseo and retried on the next start. Pi and the other providers still work. For `muse`, `antigravity`, `fx`, `goose` and `hermes` this can also mean the vendor's installer could not be downloaded, or (Hermes) did not finish within 30 minutes. |
+| `Provider <id> could not be installed or does not run on <arch>` | That provider is disabled in Paseo and retried on the next start. Pi and the other providers still work. For `muse`, `antigravity`, `fx`, `goose`, `hermes` and `mistral-vibe` this can also mean the vendor's installer could not be downloaded, or (Hermes) did not finish within 30 minutes. |
+| `Provider <id> has no build for <arch> that runs on this image (only for <arches>)` | That vendor publishes no build of its CLI for this machine's architecture that runs on the add-on's Alpine image (Mistral Vibe: amd64 only). Nothing is downloaded and the provider stays disabled; remove it from `providers` to silence the warning. |
 | `Provider <id> is not installed and the npm registry could not be reached` | The add-on has no network access to npm. That provider stays disabled until a start that can reach `registry.npmjs.org`. |
 | `Could not check for a newer <id>; keeping the installed version` | Harmless: the registry was unreachable, so the installed version is used. |
 | `Provider <id> <package>@<version> could not be installed or does not run on <arch>; rolling back` | A new release is broken here. The previous version was restored and that release is skipped from now on. |
 | `The Hermes gateway stopped on a configuration error` | Hermes refused its configuration (for example a messaging-platform token set up with `hermes gateway setup`). Hermes agents cannot start until it is fixed: see `/data/home/.hermes/logs/errors.log`, fix it with `hermes setup` or `hermes config` in a terminal, then restart the add-on. |
 | `The Hermes gateway exited with code <n>; restarting it` | The gateway crashed and is restarted after a short pause. If it repeats, see `/data/home/.hermes/logs/gateway.log` and `errors.log`. |
-| `Unknown provider '<name>' in providers option` | The value is ignored. Use one of `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `muse`, `antigravity`, `fx`, `goose`, `hermes`. |
+| `Unknown provider '<name>' in providers option` | The value is ignored. Use one of `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `muse`, `antigravity`, `fx`, `goose`, `hermes`, `mistral-vibe`. |
 | `Skill '<name>' ... has the same name as a Paseo built-in skill; skipped` | Rename your skill folder so Paseo's own skill sync cannot conflict. |
 | `Moved existing <dir> to <dir>.paseo-ha-backup-...` | A real tool folder was in the way of a `/config` link. Move your files into `/config` and delete the backup. |
 | `SUPERVISOR_TOKEN is not set` | The container is not running under the Supervisor (e.g. a plain `docker run`). API access is unavailable. |
@@ -681,10 +698,10 @@ session.
   agents, one workspace and one set of credentials.
 - **Local speech is unavailable on the Alpine (musl) images** where the prebuilt ONNX
   runtime cannot load; use `speech_provider: openai`.
-- **Muse Code, Antigravity, fx, goose and Hermes get no Home Assistant setup from the add-on.** The
+- **Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe get no Home Assistant setup from the add-on.** The
   bundled HA skill, the agent instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, …)
   and the Home Assistant MCP server are written in each CLI's own configuration format, and
-  the add-on does not know those five. Agents on `muse`, `antigravity`, `fx`, `goose` or `hermes` therefore start without
+  the add-on does not know those six. Agents on `muse`, `antigravity`, `fx`, `goose`, `hermes` or `mistral-vibe` therefore start without
   the bundled HA guidance and without the HA MCP tools; they can still use the `ha` CLI and
   the `SUPERVISOR_TOKEN` in the terminal. Wiring them needs its own change.
 - **Backups of `/data` are large** once speech models and agent CLIs are installed (Hermes

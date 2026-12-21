@@ -5,15 +5,17 @@
 
 Configure Home Assistant with coding agents. [Paseo](https://paseo.sh) runs Pi
 (the default), Claude, Codex, Copilot, OpenCode, Oh My Pi, Muse Code, Antigravity, fx,
-goose and Hermes, chosen in one option and kept up to date (goose is updated by running its
-installer again, Hermes with `hermes update`), behind a daemon with a web UI, opened from the Home Assistant sidebar and
+goose, Hermes and Mistral Vibe (amd64 only), chosen in one option and kept up to date (goose is
+updated by running its installer again, Hermes with `hermes update`, Mistral Vibe by
+deleting its install folder and restarting), behind a daemon with a web UI, opened from the Home Assistant sidebar and
 authenticated by Home Assistant.
 
 - Opens as **Paseo** in the sidebar via Ingress — no ports, tokens or pairing.
 - Agents start in `/homeassistant` with live Core API and the `ha` CLI; Pi, Claude, Codex
   and OpenCode also get optional HA MCP access.
 - Bundled Home Assistant guidance with a safe edit → check → reload → verify workflow
-  (not for Muse Code, Antigravity, fx, goose and Hermes; see Known limitations in the documentation).
+  (not for Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe; see Known limitations in the
+  documentation).
 - Optional git snapshots of your configuration for easy rollback.
 
 See the **Documentation** tab for setup, options and the security model.

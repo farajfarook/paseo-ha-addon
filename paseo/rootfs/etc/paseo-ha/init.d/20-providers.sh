@@ -10,11 +10,13 @@
 #     directories are never touched. No provider is baked into the image; Pi is
 #     installed here like the rest. A provider is installed either from npm (the
 #     default) or by its vendor's installer script (`PROVIDER_KIND` = script),
-#     because Muse Code, Antigravity, fx, goose and Hermes are not published to
-#     npm (goose's npm package only carries a glibc binary, which the Alpine
-#     image cannot run).
+#     because Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe are not
+#     published to npm (goose's npm package only carries a glibc binary, which
+#     the Alpine image cannot run). A provider whose vendor publishes no build
+#     for the machine's architecture that runs on Alpine (`PROVIDER_ARCHES`) is
+#     not downloaded there; it stays disabled.
 #  2. Set agents.providers.<id>.enabled in the persisted Paseo config for all
-#     eleven providers: true only if the provider is selected and its CLI runs.
+#     twelve providers: true only if the provider is selected and its CLI runs.
 #     Paseo resolves the providers its bundled plugins register through the same
 #     per-provider override, so one mechanism covers both kinds. A plugin
 #     provider that Paseo only registers once it is configured (fx, goose,
@@ -45,7 +47,8 @@
 #   PASEO_HA_TEST_LATEST="name=ver,..." replaces the registry lookup for those
 #   packages; PASEO_HA_TEST_SCRIPT_URL="<url|path>" replaces the vendor installer
 #   for every script provider (a readable local path skips the download);
-#   PASEO_HA_TEST_OFFLINE=1 makes every other lookup fail.
+#   PASEO_HA_TEST_OFFLINE=1 makes every other lookup fail;
+#   PASEO_HA_TEST_ARCH=<uname -m> replaces the machine architecture.
 # ==============================================================================
 
 AGENTS_DIR="${PASEO_HA_DATA}/agents"
@@ -58,7 +61,7 @@ INSTALL_TIMEOUT="${PASEO_HA_PROVIDER_INSTALL_TIMEOUT:-600}"  # seconds per provi
 INSTALL_TIMEOUT_SET="${PASEO_HA_PROVIDER_INSTALL_TIMEOUT:+1}"  # set: that cap applies to every provider
 
 # Every provider Paseo supports, in `providers` option order.
-ALL_PROVIDERS=(claude codex copilot opencode pi omp muse antigravity fx goose hermes)
+ALL_PROVIDERS=(claude codex copilot opencode pi omp muse antigravity fx goose hermes mistral-vibe)
 
 # npm packages per provider (space separated, the CLI's own package last).
 # Only used for npm-installed providers; a script provider has no package.
@@ -83,6 +86,7 @@ declare -A PROVIDER_BIN=(
   [fx]="fx"
   [goose]="goose"
   [hermes]="hermes"
+  [mistral-vibe]="vibe-acp"
 )
 # Install path per provider: "npm" (the default) or "script" (vendor installer).
 declare -A PROVIDER_KIND=(
@@ -91,6 +95,7 @@ declare -A PROVIDER_KIND=(
   [fx]="script"
   [goose]="script"
   [hermes]="script"
+  [mistral-vibe]="script"
 )
 # Where the CLI lives. npm providers share the npm bin dir; a script provider gets
 # a directory of its own, so uninstalling it removes exactly the files the vendor
@@ -101,13 +106,17 @@ declare -A PROVIDER_BIN_DIR=(
   [fx]="${SCRIPT_DIR}/fx"
   [goose]="${SCRIPT_DIR}/goose"
   [hermes]="${SCRIPT_DIR}/hermes"
+  [mistral-vibe]="${SCRIPT_DIR}/mistral-vibe"
 )
 # The CLI's directory inside the provider directory, when it is not the provider
 # directory itself. Hermes' installer clones its source checkout (into
 # hermes-agent, so its staging directory stays inside the provider directory too)
-# and publishes the command in the checkout's .hermes/bin.
+# and publishes the command in the checkout's .hermes/bin. Mistral Vibe's commands
+# (vibe, vibe-acp) are uv tool entry points, published in the bin directory the
+# hook gives uv.
 declare -A PROVIDER_CLI_SUBDIR=(
   [hermes]="hermes-agent/.hermes/bin"
+  [mistral-vibe]="bin"
 )
 # Vendor installers for the script providers: the installer is downloaded and run
 # once into the provider's own directory, and the CLI updates itself afterwards.
@@ -117,6 +126,7 @@ declare -A SCRIPT_URL=(
   [fx]="https://fx.sh/setup.sh"
   [goose]="https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh"
   [hermes]="https://hermes-agent.nousresearch.com/install.sh"
+  [mistral-vibe]="https://mistral.ai/vibe/install.sh"
 )
 # Shell the vendor documents for running the installer, and the extra arguments and
 # environment variables that put it in our directory (the vendors disagree on how).
@@ -138,12 +148,23 @@ declare -A SCRIPT_URL=(
 # wheel index, which breaks the installer's hash-locked `uv sync` (uv only takes
 # a package from the first index that has it), so the installer runs without
 # them (`env -u`). `hermes update` isolates its own syncs and works with them set.
+# Mistral Vibe's installer installs uv (a pinned, checksummed release) and then
+# `uv tool install mistral-vibe` on a uv-managed Python 3.14 (musl). Every uv
+# location is pointed into the provider directory: uv itself (UV_UNMANAGED_INSTALL:
+# no receipt and no shell profile edits), the tool environment, its commands and
+# the Python it runs on (without the python3.14 link uv would add to ~/.local/bin);
+# the download cache is temporary. It also needs to run without the HA wheel index:
+# with it, uv resolves an old mistral-vibe (2.0.2) whose commands fail to import.
+# The commands' directory goes on the installer's PATH so it finds the new `vibe`
+# and exits 0. Mistral Vibe does not update itself; removing its directory and
+# restarting installs the latest release (DOCS.md).
 declare -A SCRIPT_SHELL=(
   [muse]="bash"
   [antigravity]="bash"
   [fx]="bash"
   [goose]="bash"
   [hermes]="bash"
+  [mistral-vibe]="bash"
 )
 declare -A SCRIPT_ARGS=(
   [antigravity]="--dir ${PROVIDER_BIN_DIR[antigravity]}"
@@ -154,7 +175,16 @@ declare -A SCRIPT_ENV=(
   [fx]="FX_INSTALL_DIR=${PROVIDER_BIN_DIR[fx]}"
   [goose]="GOOSE_BIN_DIR=${PROVIDER_BIN_DIR[goose]} CONFIGURE=false"
   [hermes]="-u UV_EXTRA_INDEX_URL -u PIP_EXTRA_INDEX_URL"
+  [mistral-vibe]="-u UV_EXTRA_INDEX_URL -u PIP_EXTRA_INDEX_URL UV_UNMANAGED_INSTALL=${PROVIDER_BIN_DIR[mistral-vibe]}/uv UV_TOOL_DIR=${PROVIDER_BIN_DIR[mistral-vibe]}/tools UV_TOOL_BIN_DIR=${PROVIDER_BIN_DIR[mistral-vibe]}/bin UV_PYTHON_INSTALL_DIR=${PROVIDER_BIN_DIR[mistral-vibe]}/python UV_PYTHON_INSTALL_BIN=0 UV_NO_CACHE=1 PATH=${PROVIDER_BIN_DIR[mistral-vibe]}/bin:${PROVIDER_BIN_DIR[mistral-vibe]}/uv:${PATH}"
 )
+# Machine architectures (`uname -m`) a provider can be installed on, when not all
+# of them. Mistral Vibe publishes a musl (Alpine) build for x86_64 only: on
+# aarch64 uv would fall back to its source package, which needs a Rust toolchain
+# the image does not have, so the install could only fail, on every start.
+declare -A PROVIDER_ARCHES=(
+  [mistral-vibe]="x86_64"
+)
+ARCH="${PASEO_HA_TEST_ARCH:-$(uname -m)}"
 # Install time cap per script provider, in seconds, when it needs more than
 # INSTALL_TIMEOUT. Hermes downloads ~1 GB of runtime and dependencies and builds
 # its terminal and web UIs on first install (about 2 minutes on a fast x86_64
@@ -204,6 +234,11 @@ npm_pkg_name() { # strip the trailing @version from an npm spec
 
 # in_csv <value> <comma list> -> true when value is one of the items.
 in_csv() { [[ ",$2," == *",$1,"* ]]; }
+
+# provider_arch_ok <id> -> true when the provider can be installed on this machine.
+provider_arch_ok() {
+  [[ -z "${PROVIDER_ARCHES[$1]:-}" ]] || [[ " ${PROVIDER_ARCHES[$1]} " == *" ${ARCH} "* ]]
+}
 
 # provider_is_script <id> -> true when the CLI comes from a vendor installer.
 provider_is_script() { [[ "${PROVIDER_KIND[$1]:-npm}" == "script" ]]; }
@@ -366,6 +401,16 @@ for id in "${!STAMPED[@]}"; do
     NEW_STAMP["${id}"]="${STAMPED[${id}]}"
   fi
 done
+# A script provider's directory without a stamp is left from an install that was
+# interrupted before the stamp was written (the container stopped mid-install).
+# Nothing else creates these directories, so a deselected one is removed too.
+for id in "${ALL_PROVIDERS[@]}"; do
+  provider_is_script "${id}" || continue
+  [[ -n "${SELECTED[${id}]:-}" || -n "${STAMPED[${id}]:-}" ]] && continue
+  [[ -e "$(provider_bin_dir "${id}")" ]] || continue
+  ph_log_info "Removing the unfinished install of provider ${id}"
+  rm -rf "$(provider_bin_dir "${id}")" || ph_log_warn "Failed to remove $(provider_bin_dir "${id}"); it will be retried on the next start"
+done
 
 # --- Bring each selected provider to its resolved version. A script provider is
 # installed once into its own directory and updates itself afterwards, so its
@@ -375,6 +420,13 @@ skipped_checks=""
 for id in "${ALL_PROVIDERS[@]}"; do
   [[ -n "${SELECTED[${id}]:-}" ]] || continue
   old="${STAMPED[${id}]:-}"
+
+  if ! provider_arch_ok "${id}"; then
+    ph_log_warn "Provider ${id} has no build for ${ARCH} that runs on this image (only for ${PROVIDER_ARCHES[${id}]}); it is not downloaded and stays disabled"
+    # Nothing of it can run here: drop any directory left from another machine.
+    provider_is_script "${id}" && rm -rf "$(provider_bin_dir "${id}")"
+    continue
+  fi
 
   if provider_is_script "${id}"; then
     # The daemon (and agents) find the CLI through PATH; the directory only exists
@@ -479,7 +531,7 @@ write_records "${FAILED}" NEW_BAD
 
 # --- Sync Paseo's provider enable flags (the add-on owns these on every start).
 # Paseo's `config set` only accepts the whole agents.providers object (dynamic keys
-# have no per-field path), so read it, merge the ten enabled flags with jq (keeping
+# have no per-field path), so read it, merge the enabled flags with jq (keeping
 # any other overrides under agents.providers.<id>) and write it back in one call.
 enabled_list=""
 summary=""
