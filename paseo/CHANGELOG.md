@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.2-1
+
+- Bundled Paseo **0.22.2** (was 0.22.1). The mode picker and **Rewind** menu show again on idle or restarted chats, pasting text together with an image keeps the text, rewinding a message keeps its attachments, dictation no longer drops or repeats parts of what you said, and there are fixes for Claude Code, Codex, Pi, Oh My Pi, Antigravity, goose and **Import Session**.
+- New provider: Mistral Vibe (`mistral-vibe` in `providers`, amd64 only). The add-on installs it with Mistral's installer into `/data/agents/bin/mistral-vibe` (about 630 MB with its own Python); sign in with `vibe --setup` in a terminal, or set `MISTRAL_API_KEY` in `env_vars`. Mistral Vibe does not update itself: delete that folder and restart the add-on to get the latest release. Mistral publishes no build for aarch64 machines that runs on the add-on's image, so there it stays disabled with a warning in the log.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.10.0** when this version was released).
+
 ## 0.22.1-1
 
 - Bundled Paseo **0.22.1** (was 0.22.0), a bug-fix release. Fixes: Antigravity agents are no longer interrupted when a session with nested subagents is resumed or a subagent is closed while its own subagent is still being found, chats no longer jump to an older turn before showing the latest messages when you switch to a chat that is more than one page behind, and the iOS and Android apps no longer briefly show blank messages or a blank chat.

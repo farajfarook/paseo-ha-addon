@@ -6,7 +6,7 @@ Lets users pick the Paseo agent providers they want in one add-on option. The ad
 ## Requirements
 
 ### Requirement: Provider selection option
-The add-on SHALL expose one multi-select `providers` option on its Configuration tab. Its values are exactly the agent provider IDs of the pinned Paseo: its built-in providers `claude`, `codex`, `copilot`, `opencode`, `pi` and `omp` (Oh My Pi), plus the providers its bundled plugins register, `muse` (Muse Code), `antigravity` (Antigravity), `fx` (fx, from Paseo 0.16.0), `goose` (goose, from Paseo 0.17.0) and `hermes` (Hermes Agent, from Paseo 0.17.4). Providers the owner deliberately excludes SHALL NOT be offered: `hoplite` (Hoplite, a sponsored plugin provider bundled from Paseo 0.11.3). An excluded provider SHALL be a plugin provider that Paseo only registers once it is configured, and the add-on SHALL never install its CLI or write its per-provider override. A supported plugin provider that Paseo only registers once it is configured (`fx`, `goose`, `hermes`) SHALL be registered through the same per-provider override the add-on writes for every supported provider, so it needs no setup in Paseo's own provider catalog. The default SHALL be `[pi]`.
+The add-on SHALL expose one multi-select `providers` option on its Configuration tab. Its values are exactly the agent provider IDs of the pinned Paseo: its built-in providers `claude`, `codex`, `copilot`, `opencode`, `pi` and `omp` (Oh My Pi), plus the providers its bundled plugins register, `muse` (Muse Code), `antigravity` (Antigravity), `fx` (fx, from Paseo 0.16.0), `goose` (goose, from Paseo 0.17.0), `hermes` (Hermes Agent, from Paseo 0.17.4) and `mistral-vibe` (Mistral Vibe, from Paseo 0.22.2). Providers the owner deliberately excludes SHALL NOT be offered: `hoplite` (Hoplite, a sponsored plugin provider bundled from Paseo 0.11.3). An excluded provider SHALL be a plugin provider that Paseo only registers once it is configured, and the add-on SHALL never install its CLI or write its per-provider override. A supported plugin provider that Paseo only registers once it is configured (`fx`, `goose`, `hermes`) SHALL be registered through the same per-provider override the add-on writes for every supported provider, so it needs no setup in Paseo's own provider catalog. A supported plugin provider that Paseo registers without configuration (`mistral-vibe`) SHALL be controlled by the same override, so Paseo does not offer it while it is not selected. The default SHALL be `[pi]`.
 
 #### Scenario: Fresh install
 - **WHEN** the add-on is installed and started without changing its configuration
@@ -35,6 +35,10 @@ The add-on SHALL expose one multi-select `providers` option on its Configuration
 #### Scenario: Invalid value rejected
 - **WHEN** the user saves a `providers` value that is not one of the known IDs
 - **THEN** Home Assistant rejects the configuration before the add-on starts
+
+#### Scenario: Plugin provider registered without configuration
+- **WHEN** the pinned Paseo registers `mistral-vibe` on its own and the add-on starts with `providers` set to `[pi]`
+- **THEN** the add-on writes the `mistral-vibe` override disabled, and Paseo lists Mistral Vibe as disabled instead of enabled and not installed
 
 ### Requirement: Installed CLIs follow the selection
 On each start, the add-on SHALL install the CLI of every selected provider, Pi included, into persistent storage and SHALL uninstall the CLI of every deselected provider it had installed. No provider CLI SHALL be part of the add-on image. Installing SHALL use the provider's distribution channel: the npm registry for providers published to npm, and the vendor's installer for the providers that are not. If the selection is unchanged and every selected provider is already at the version it would install, nothing SHALL be downloaded again.
@@ -68,7 +72,7 @@ On each start, before the daemon serves clients, the add-on SHALL turn on in Pas
 
 #### Scenario: Enabled providers match the selection
 - **WHEN** `providers` is `[pi, claude]` and both CLIs are usable
-- **THEN** Paseo offers Pi and Claude and marks Codex, Copilot, OpenCode, Oh My Pi, Muse Code, Antigravity, fx, goose and Hermes as disabled
+- **THEN** Paseo offers Pi and Claude and marks Codex, Copilot, OpenCode, Oh My Pi, Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe as disabled
 
 #### Scenario: Plugin provider enabled
 - **WHEN** `providers` is `[muse]` and the `muse` CLI is usable
@@ -142,7 +146,7 @@ Setup steps that need the Pi CLI (installing default Pi packages and adding the 
 - **THEN** that start installs the default Pi packages
 
 ### Requirement: Vendor-installed providers
-The add-on SHALL install a selected provider whose CLI is not published to npm, or only in a form the add-on's Alpine (musl) image cannot run (goose ships a glibc binary), with the vendor's own installer, into a directory of its own under persistent storage, with the directory that holds its CLI (the provider directory, or a subdirectory of it where the vendor's installer puts the command, as Hermes' does in its source checkout) on the agents' PATH. It SHALL NOT look such a provider up in the npm registry, and SHALL NOT download anything for one whose CLI already answers its version check. It SHALL record and log the version that CLI reports, without surrounding blanks. Upgrade of such a provider is the CLI's own responsibility; where the vendor's build for the add-on's image cannot update itself (goose's musl build has no `goose update`), running the vendor's installer again into the same directory updates it, and the next start records the new version. The vendor's installer SHALL run in a scratch working directory that is removed afterwards, and SHALL NOT be allowed to prompt (goose's interactive `goose configure` step and Hermes' setup steps are turned off). Where an environment variable of the add-on's base image breaks a vendor's installer, the installer SHALL run without it (Hermes' installer runs without Home Assistant's `UV_EXTRA_INDEX_URL` and `PIP_EXTRA_INDEX_URL`). A vendor installer SHALL be stopped after the add-on's install time cap: 600 seconds by default, longer for a provider whose first install downloads and builds much more (Hermes: 1800 seconds); `PASEO_HA_PROVIDER_INSTALL_TIMEOUT` overrides the cap for every provider.
+The add-on SHALL install a selected provider whose CLI is not published to npm, or only in a form the add-on's Alpine (musl) image cannot run (goose ships a glibc binary), with the vendor's own installer, into a directory of its own under persistent storage, with the directory that holds its CLI (the provider directory, or a subdirectory of it where the vendor's installer puts the command, as Hermes' does in its source checkout) on the agents' PATH. It SHALL NOT look such a provider up in the npm registry, and SHALL NOT download anything for one whose CLI already answers its version check. It SHALL record and log the version that CLI reports, without surrounding blanks. Upgrade of such a provider is the CLI's own responsibility; where the vendor's build for the add-on's image cannot update itself (goose's musl build has no `goose update`), running the vendor's installer again into the same directory updates it, and the next start records the new version. The vendor's installer SHALL run in a scratch working directory that is removed afterwards, and SHALL NOT be allowed to prompt (goose's interactive `goose configure` step and Hermes' setup steps are turned off). Where an environment variable of the add-on's base image breaks a vendor's installer, the installer SHALL run without it (Hermes' and Mistral Vibe's installers run without Home Assistant's `UV_EXTRA_INDEX_URL` and `PIP_EXTRA_INDEX_URL`). Where a vendor's installer would write outside the provider directory by default, the add-on SHALL point it into that directory (Mistral Vibe: uv itself without an install receipt or shell profile edits, the uv tool environment, its commands and the uv-managed Python, with no Python link in `~/.local/bin` and no persistent download cache). Where neither the CLI nor its installer can update it in place (Mistral Vibe), deleting the provider directory and restarting the add-on SHALL install the latest release. A vendor installer SHALL be stopped after the add-on's install time cap: 600 seconds by default, longer for a provider whose first install downloads and builds much more (Hermes: 1800 seconds); `PASEO_HA_PROVIDER_INSTALL_TIMEOUT` overrides the cap for every provider.
 
 #### Scenario: Install on selection
 - **WHEN** the user adds `muse` to `providers` and restarts the add-on
@@ -184,6 +188,18 @@ The add-on SHALL install a selected provider whose CLI is not published to npm, 
 - **WHEN** the vendor's installer exits non-zero but its CLI answers its version check afterwards
 - **THEN** the add-on treats the provider as installed and enabled, logs the exit code, and does not reinstall it on the next start
 
+#### Scenario: Install Mistral Vibe
+- **WHEN** the user adds `mistral-vibe` to `providers` and restarts the add-on on an amd64 machine
+- **THEN** Mistral Vibe's installer runs without the base image's extra Python package index and installs uv, a Python runtime and Mistral Vibe under `/data/agents/bin/mistral-vibe` only; `vibe-acp --version` succeeds from `/data/agents/bin/mistral-vibe/bin`, that directory is on the agents' PATH, the `Providers:` log line names the version `vibe-acp` reports, and Paseo runs a Mistral Vibe agent turn
+
+#### Scenario: Mistral Vibe updated by reinstalling
+- **WHEN** the user deletes `/data/agents/bin/mistral-vibe` and restarts the add-on with `mistral-vibe` selected
+- **THEN** the installer runs again, installs the latest Mistral Vibe release and the `Providers:` log line names its version
+
+#### Scenario: Deselect Mistral Vibe
+- **WHEN** the user removes `mistral-vibe` from `providers` and restarts the add-on
+- **THEN** `/data/agents/bin/mistral-vibe` is removed, and `/data/home/.vibe` (Mistral Vibe's sign-in, settings and sessions) is kept
+
 ### Requirement: Removing a vendor-installed provider
 Deselecting a vendor-installed provider SHALL remove its whole directory from persistent storage, and SHALL NOT delete its login, credentials or configuration.
 
@@ -209,3 +225,14 @@ While `hermes` is selected and its CLI is installed, the add-on SHALL run and su
 #### Scenario: No gateway without Hermes
 - **WHEN** the add-on starts with `providers` that do not include `hermes`
 - **THEN** no Hermes gateway process runs, the gateway service is not restarted, and the add-on log does not show a gateway start
+
+### Requirement: Providers limited to some architectures
+The add-on SHALL NOT download a selected provider on a machine architecture for which its vendor publishes no build that runs on the add-on's Alpine (musl) image, and SHALL keep that provider disabled there with a warning that names the architecture. Mistral Vibe SHALL be installed on amd64 (x86_64) only: Mistral publishes musl builds of `mistral-vibe` and its harness for x86_64 only, and on aarch64 uv would fall back to their source packages, which need a Rust toolchain the image does not have.
+
+#### Scenario: Mistral Vibe selected on aarch64
+- **WHEN** `providers` is `[pi, mistral-vibe]` and the add-on starts on an aarch64 machine
+- **THEN** the log warns that `mistral-vibe` has no build for aarch64, its installer is not downloaded, no provider directory is kept, Paseo lists Mistral Vibe as disabled, and Pi works as usual
+
+#### Scenario: Mistral Vibe selected on amd64
+- **WHEN** `providers` is `[pi, mistral-vibe]` and the add-on starts on an amd64 machine
+- **THEN** Mistral Vibe is installed and enabled like any other vendor-installed provider

@@ -7,8 +7,8 @@
 # this checkout inside the add-on image, with real npm installs, so it needs
 # network access. No daemon is started.
 #
-# The five providers that are not npm packages (Muse Code, Antigravity, fx, goose,
-# Hermes) are tested through PASEO_HA_TEST_SCRIPT_URL with a stub vendor installer written into
+# The six providers that are not npm packages (Muse Code, Antigravity, fx, goose,
+# Hermes, Mistral Vibe) are tested through PASEO_HA_TEST_SCRIPT_URL with a stub vendor installer written into
 # the container, so the test never downloads them (~336 MB for Muse Code alone).
 #
 #   paseo/tests/providers/run.sh [image]     (default: paseo-ha-test)
@@ -78,10 +78,10 @@ run_hook '["pi"]'
 hook_rc_ok && pass "hook exits 0" || fail "hook exit"
 installed pi && pass "pi installed into /data/agents" || fail "pi not installed"
 stamp_has "pi=@earendil-works/pi-coding-agent@${LATEST_PI}" && pass "pi stamped at ${LATEST_PI}" || fail "pi not stamped at latest"
-expect_enabled pi=true claude=false codex=false copilot=false opencode=false omp=false muse=false antigravity=false fx=false goose=false hermes=false
+expect_enabled pi=true claude=false codex=false copilot=false opencode=false omp=false muse=false antigravity=false fx=false goose=false hermes=false mistral-vibe=false
 log_has "Providers: pi ${LATEST_PI}" && pass "summary line names pi ${LATEST_PI}" || fail "no summary line"
 docker exec "${C}" test -e /data/agents/bin && fail "a provider directory exists without a vendor provider selected" || pass "no vendor provider directory without a selection"
-log_has 'Installing provider (muse|antigravity|fx|goose|hermes)' && fail "a vendor installer ran without a selection" || pass "no vendor installer without a selection"
+log_has 'Installing provider (muse|antigravity|fx|goose|hermes|mistral-vibe)' && fail "a vendor installer ran without a selection" || pass "no vendor installer without a selection"
 # Hoplite is excluded on purpose: Paseo only registers it once its override exists.
 if docker exec "${C}" jq -e '.agents.providers | has("hoplite") | not' /data/home/.paseo/config.json >/dev/null; then
   pass "no hoplite override written"
@@ -90,7 +90,8 @@ else
 fi
 # fx, goose and hermes also need their override before Paseo registers them, but
 # they are supported: the override is always written, disabled while they are not
-# selected (fx=false goose=false hermes=false above).
+# selected (fx=false goose=false hermes=false above). Mistral Vibe is registered
+# without one; the override disables it all the same (mistral-vibe=false above).
 
 echo "== [codex]: codex installed; Pi uninstalled like any other provider"
 run_hook '["codex"]'
@@ -146,12 +147,12 @@ stamp_has "codex=@openai/codex@${OTHER_CODEX}" && pass "a later release is insta
 docker exec "${C}" grep -q '^codex=' "${FAILED}" && fail "failed record not cleared" || pass "failed record cleared"
 run_hook '["codex"]'
 
-echo "== [] : uninstalled, all eleven disabled, home dir kept"
+echo "== [] : uninstalled, all twelve disabled, home dir kept"
 docker exec "${C}" mkdir -p /data/home/.codex
 docker exec "${C}" sh -c 'echo keep > /data/home/.codex/auth.json'
 run_hook '[]'
 installed codex && fail "codex still installed" || pass "codex uninstalled"
-expect_enabled pi=false claude=false codex=false copilot=false opencode=false omp=false muse=false antigravity=false fx=false goose=false hermes=false
+expect_enabled pi=false claude=false codex=false copilot=false opencode=false omp=false muse=false antigravity=false fx=false goose=false hermes=false mistral-vibe=false
 docker exec "${C}" test -f /data/home/.codex/auth.json && pass "credentials kept" || fail "credentials removed"
 hook_rc_ok && pass "hook exits 0 with no providers" || fail "hook exit"
 
@@ -219,7 +220,7 @@ run_hook '["pi","nope"]'
 log_has "Unknown provider 'nope'" && pass "unknown value warned" || fail "no warning"
 hook_rc_ok && pass "hook exits 0" || fail "hook exit"
 
-# --- Script providers (Muse Code, Antigravity, fx, goose, Hermes) --------------------
+# --- Script providers (Muse Code, Antigravity, fx, goose, Hermes, Mistral Vibe) ------
 # Neither is on npm, so the hook runs the vendor's installer. A stub installer is
 # written into the container and handed over through PASEO_HA_TEST_SCRIPT_URL, so
 # no test downloads the real thing (Muse Code alone is ~336 MB). The stub installs
@@ -229,9 +230,30 @@ hook_rc_ok && pass "hook exits 0" || fail "hook exit"
 echo "== vendor-installed providers: a stub installer through the test seam"
 docker exec -i "${C}" sh -c 'cat > /tmp/stub-install.sh' <<'STUB'
 #!/bin/sh
-# Stub vendor installer: writes a fake muse/agy/fx/goose/hermes into the directory the hook chose.
+# Stub vendor installer: writes a fake muse/agy/fx/goose/hermes/vibe-acp into the directory the hook chose.
 [ -n "${STUB_SLOW:-}" ] && sleep "${STUB_SLOW}"
 args=" $* "
+if [ -n "${UV_TOOL_BIN_DIR:-}" ]; then
+  # Mistral Vibe's installer: uv, the tool environment, its commands and its Python must
+  # all go into the provider directory (no uv receipt, no ~/.local/bin python link, no
+  # cache), it resolves an old, broken mistral-vibe with the HA wheel index, and it only
+  # exits 0 when the new `vibe` is on its PATH.
+  base="$(dirname "${UV_TOOL_BIN_DIR}")"
+  [ "$(basename "${base}")" = mistral-vibe ] || { echo "stub: UV_TOOL_BIN_DIR outside the provider directory" >&2; exit 7; }
+  [ "${UV_UNMANAGED_INSTALL:-}" = "${base}/uv" ] && [ "${UV_TOOL_DIR:-}" = "${base}/tools" ] \
+    && [ "${UV_PYTHON_INSTALL_DIR:-}" = "${base}/python" ] && [ "${UV_PYTHON_INSTALL_BIN:-}" = 0 ] \
+    && [ "${UV_NO_CACHE:-}" = 1 ] || { echo "stub: a uv location is outside the provider directory" >&2; exit 8; }
+  [ -z "${UV_EXTRA_INDEX_URL+x}${PIP_EXTRA_INDEX_URL+x}" ] || { echo "stub: uv would resolve mistral-vibe from the extra wheel index" >&2; exit 6; }
+  case ":${PATH}:" in *":${UV_TOOL_BIN_DIR}:"*) ;; *) echo "stub: the vibe commands' directory is not on the installer's PATH" >&2; exit 9 ;; esac
+  mkdir -p "${UV_TOOL_BIN_DIR}" "${base}/uv" "${base}/tools/mistral-vibe" "${base}/python"
+  for cmd in vibe vibe-acp; do
+    printf '#!/bin/sh\necho "%s 3.2.7"\n' "${cmd}" > "${UV_TOOL_BIN_DIR}/${cmd}"
+    chmod +x "${UV_TOOL_BIN_DIR}/${cmd}"
+  done
+  touch "${PWD}/stub-download.tar.bz2"
+  echo "stub installer: mistral-vibe into ${base}"
+  exit 0
+fi
 dir="${MUSE_INSTALL_DIR:-${FX_INSTALL_DIR:-${GOOSE_BIN_DIR:-}}}"
 if [ -z "${dir}" ]; then
   while [ "$#" -gt 0 ]; do
@@ -274,7 +296,7 @@ STUB
 STUB_URL=/tmp/stub-install.sh
 
 docker exec "${C}" sh -c 'test -n "${UV_EXTRA_INDEX_URL:-}" && test -n "${PIP_EXTRA_INDEX_URL:-}"' && pass "the image sets the HA wheel index variables (the Hermes check below is real)" || fail "the image no longer sets UV_EXTRA_INDEX_URL/PIP_EXTRA_INDEX_URL"
-run_hook '["muse","antigravity","fx","goose","hermes"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}"
+run_hook '["muse","antigravity","fx","goose","hermes","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=x86_64
 hook_rc_ok && pass "hook exits 0 with script providers" || fail "hook exit"
 script_installed muse muse && pass "muse installed by the vendor installer" || fail "muse not installed"
 script_installed antigravity agy && pass "agy installed by the vendor installer" || fail "agy not installed"
@@ -287,7 +309,13 @@ stamp_has "goose=goose@1.60.2" && pass "goose stamped at its version without the
 log_has 'Providers: .*goose 1\.60\.2' && pass "summary names goose and its version" || fail "no goose in the summary line"
 docker exec "${C}" grep -q '/data/agents/bin/goose' /run/paseo-ha/daemon.env && pass "the goose directory is on the daemon PATH" || fail "goose directory not on PATH"
 [[ -z "$(docker exec "${C}" find / -xdev -name stub-download.tar.bz2 2>/dev/null)" ]] && pass "nothing an installer downloads into its working directory is left behind" || fail "an installer download was left behind"
-expect_enabled muse=true antigravity=true fx=true goose=true hermes=true
+expect_enabled muse=true antigravity=true fx=true goose=true hermes=true mistral-vibe=true
+VIBE_CLI=/data/agents/bin/mistral-vibe/bin
+docker exec "${C}" test -x "${VIBE_CLI}/vibe-acp" && pass "mistral-vibe installed into its own directory (uv, tool, Python, no cache, without the HA wheel index)" || fail "mistral-vibe not installed: $(docker exec "${C}" grep -m1 'stub:' /tmp/hook.log)"
+stamp_has "mistral-vibe=vibe-acp@vibe-acp 3.2.7" && pass "mistral-vibe stamped at the version vibe-acp reports" || fail "mistral-vibe not stamped"
+log_has 'Providers: .*mistral-vibe vibe-acp 3\.2\.7' && pass "summary names mistral-vibe and its version" || fail "no mistral-vibe in the summary line"
+docker exec "${C}" grep -q "${VIBE_CLI}" /run/paseo-ha/daemon.env && pass "the mistral-vibe commands' directory is on the daemon PATH" || fail "mistral-vibe bin directory not on PATH"
+log_has 'the installer exited with' && fail "a vendor installer exited non-zero: $(docker exec "${C}" grep -m1 'the installer exited with' /tmp/hook.log)" || pass "every vendor installer exited 0"
 HERMES_CLI=/data/agents/bin/hermes/hermes-agent/.hermes/bin
 docker exec "${C}" test -x "${HERMES_CLI}/hermes" && pass "hermes installed into its checkout (non-interactive, no browser or computer use, without the HA wheel index)" || fail "hermes not installed: $(docker exec "${C}" grep -m1 'stub:' /tmp/hook.log)"
 stamp_has "hermes=hermes@Hermes Agent v0.23.4 (2026.9.24) · stable · local 8fc037444731" && pass "hermes stamped at the first line of its --version" || fail "hermes not stamped"
@@ -301,15 +329,18 @@ docker exec "${C}" test -e /data/agents/bin/muse/.stub-extra && pass "the instal
 
 echo "== a script provider whose CLI runs is never reinstalled"
 run_hook '["muse","antigravity","fx","goose"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}"
-log_has 'Installing provider (muse|antigravity|fx|goose|hermes) from' && fail "a running script provider was reinstalled" || pass "no reinstall while the CLI runs"
+log_has 'Installing provider (muse|antigravity|fx|goose|hermes|mistral-vibe) from' && fail "a running script provider was reinstalled" || pass "no reinstall while the CLI runs"
 
 echo "== a self-updated script provider keeps working, and its new version is recorded"
 docker exec "${C}" sh -c 'printf "#!/bin/sh\necho 1.5.0\n" > /data/agents/bin/muse/muse'
 docker exec "${C}" sh -c 'mkdir -p /data/home/.hermes/tools; echo key > /data/home/.hermes/.env'
+docker exec "${C}" sh -c 'mkdir -p /data/home/.vibe; echo MISTRAL_API_KEY=x > /data/home/.vibe/.env'
 run_hook '["muse"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}"
 stamp_has "muse=muse@1.5.0" && pass "the version the CLI now reports is stamped" || fail "self-updated version not recorded"
 log_has 'Installing provider muse from' && fail "a self-updated provider was reinstalled" || pass "no install for a self-updated CLI"
-expect_enabled muse=true antigravity=false fx=false goose=false hermes=false
+expect_enabled muse=true antigravity=false fx=false goose=false hermes=false mistral-vibe=false
+docker exec "${C}" test -e /data/agents/bin/mistral-vibe && fail "mistral-vibe directory kept after deselection" || pass "mistral-vibe directory (uv, tool and Python) removed on deselection"
+docker exec "${C}" test -f /data/home/.vibe/.env && pass "mistral-vibe sign-in and settings under /data/home/.vibe kept" || fail "mistral-vibe home removed"
 docker exec "${C}" test -e /data/agents/bin/fx && fail "fx directory kept after deselection" || pass "fx directory removed on deselection"
 docker exec "${C}" test -e /data/agents/bin/hermes && fail "hermes directory kept after deselection" || pass "hermes directory (its whole checkout) removed on deselection"
 docker exec "${C}" test -f /data/home/.hermes/.env && pass "hermes settings and runtime under /data/home/.hermes kept" || fail "hermes home removed"
@@ -333,7 +364,7 @@ log_has 'Removing provider muse' && pass "removal logged" || fail "no removal lo
 docker exec "${C}" test -e /data/agents/bin/muse && fail "muse directory kept" || pass "muse directory (and its extra files) removed"
 docker exec "${C}" test -e /data/agents/bin/antigravity && fail "antigravity directory kept" || pass "antigravity directory removed"
 docker exec "${C}" test -f /data/home/.config/muse/auth.json && pass "muse login kept" || fail "muse login removed"
-expect_enabled muse=false antigravity=false fx=false goose=false hermes=false
+expect_enabled muse=false antigravity=false fx=false goose=false hermes=false mistral-vibe=false
 
 # The seam's local path skips the download; a file:// URL goes through the same
 # curl call as a vendor's https:// URL, without network access.
@@ -355,6 +386,23 @@ docker exec "${C}" test -e /data/agents/bin/fx && fail "a failed download left a
 docker exec "${C}" grep -q '^fx=' "${STAMP}" && fail "fx stamped after a failed download" || pass "fx not stamped after a failed download"
 run_hook '["fx"]' "PASEO_HA_TEST_SCRIPT_URL=file://${STUB_URL}"
 script_installed fx fx && pass "download retried on the next start" || fail "download not retried"
+run_hook '["pi"]'
+
+echo "== Mistral Vibe: updated by deleting its directory; not downloaded where it has no build"
+run_hook '["pi","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=x86_64
+docker exec "${C}" test -x "${VIBE_CLI}/vibe-acp" && pass "mistral-vibe installed again" || fail "mistral-vibe not installed again"
+docker exec "${C}" rm -rf /data/agents/bin/mistral-vibe
+run_hook '["pi","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=x86_64
+log_has 'Installing provider mistral-vibe from' && pass "a deleted mistral-vibe directory is reinstalled on the next start (its update path)" || fail "deleted mistral-vibe not reinstalled"
+expect_enabled mistral-vibe=true
+run_hook '["pi","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=aarch64
+hook_rc_ok && pass "hook exits 0 for a provider without a build for the machine" || fail "hook exit"
+log_has 'Provider mistral-vibe has no build for aarch64' && pass "missing aarch64 build logged" || fail "no missing-build warning"
+log_has 'Installing provider mistral-vibe' && fail "mistral-vibe installer ran on aarch64" || pass "nothing downloaded for mistral-vibe on aarch64"
+docker exec "${C}" test -e /data/agents/bin/mistral-vibe && fail "an x86_64 mistral-vibe directory was kept on aarch64" || pass "a mistral-vibe directory from another machine is removed"
+docker exec "${C}" grep -q '^mistral-vibe=' "${STAMP}" && fail "mistral-vibe stamped on aarch64" || pass "mistral-vibe not stamped on aarch64"
+expect_enabled mistral-vibe=false pi=true
+log_has 'Providers: pi [^,]*$' && pass "summary names only pi" || fail "summary line: $(docker exec "${C}" grep -m1 'Providers:' /tmp/hook.log)"
 run_hook '["pi"]'
 
 echo "== the install time cap applies to vendor installers; the variable overrides a provider's own cap"
