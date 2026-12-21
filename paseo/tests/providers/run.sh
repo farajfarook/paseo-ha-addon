@@ -392,6 +392,18 @@ run_hook '["fx"]' "PASEO_HA_TEST_SCRIPT_URL=file://${STUB_URL}"
 script_installed fx fx && pass "download retried on the next start" || fail "download not retried"
 run_hook '["pi"]'
 
+echo "== an unfinished install (no stamp) of a deselected script provider is removed"
+docker exec "${C}" sh -c 'mkdir -p /data/agents/bin/mistral-vibe/python /data/agents/bin/goose; touch /data/agents/bin/mistral-vibe/python/partial /data/agents/bin/goose/partial'
+docker exec "${C}" grep -qE '^(mistral-vibe|goose)=' "${STAMP}" && fail "test setup: mistral-vibe or goose is stamped" || pass "test setup: no stamp for the unfinished installs"
+run_hook '["pi"]'
+hook_rc_ok && pass "hook exits 0" || fail "hook exit"
+log_has 'Removing the unfinished install of provider mistral-vibe' && log_has 'Removing the unfinished install of provider goose' && pass "unfinished installs logged" || fail "unfinished installs not logged"
+docker exec "${C}" test -e /data/agents/bin/mistral-vibe && fail "unfinished mistral-vibe install kept" || pass "unfinished mistral-vibe install removed"
+docker exec "${C}" test -e /data/agents/bin/goose && fail "unfinished goose install kept" || pass "unfinished goose install removed"
+docker exec "${C}" test -f /data/home/.vibe/.env && pass "/data/home/.vibe kept" || fail "/data/home/.vibe removed"
+run_hook '["pi"]'
+log_has 'unfinished install' && fail "a start without leftovers logged a removal" || pass "nothing to remove on the next start"
+
 echo "== Mistral Vibe: updated by deleting its directory; not downloaded where it has no build"
 run_hook '["pi","mistral-vibe"]' "PASEO_HA_TEST_SCRIPT_URL=${STUB_URL}" PASEO_HA_TEST_ARCH=x86_64
 docker exec "${C}" test -x "${VIBE_CLI}/vibe-acp" && pass "mistral-vibe installed again" || fail "mistral-vibe not installed again"

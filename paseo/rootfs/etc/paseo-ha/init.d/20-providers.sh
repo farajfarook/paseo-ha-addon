@@ -401,6 +401,16 @@ for id in "${!STAMPED[@]}"; do
     NEW_STAMP["${id}"]="${STAMPED[${id}]}"
   fi
 done
+# A script provider's directory without a stamp is left from an install that was
+# interrupted before the stamp was written (the container stopped mid-install).
+# Nothing else creates these directories, so a deselected one is removed too.
+for id in "${ALL_PROVIDERS[@]}"; do
+  provider_is_script "${id}" || continue
+  [[ -n "${SELECTED[${id}]:-}" || -n "${STAMPED[${id}]:-}" ]] && continue
+  [[ -e "$(provider_bin_dir "${id}")" ]] || continue
+  ph_log_info "Removing the unfinished install of provider ${id}"
+  rm -rf "$(provider_bin_dir "${id}")" || ph_log_warn "Failed to remove $(provider_bin_dir "${id}"); it will be retried on the next start"
+done
 
 # --- Bring each selected provider to its resolved version. A script provider is
 # installed once into its own directory and updates itself afterwards, so its

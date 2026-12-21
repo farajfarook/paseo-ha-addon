@@ -201,11 +201,15 @@ The add-on SHALL install a selected provider whose CLI is not published to npm, 
 - **THEN** `/data/agents/bin/mistral-vibe` is removed, and `/data/home/.vibe` (Mistral Vibe's sign-in, settings and sessions) is kept
 
 ### Requirement: Removing a vendor-installed provider
-Deselecting a vendor-installed provider SHALL remove its whole directory from persistent storage, and SHALL NOT delete its login, credentials or configuration.
+Deselecting a vendor-installed provider SHALL remove its whole directory from persistent storage, and SHALL NOT delete its login, credentials or configuration. This SHALL also hold for a directory left by an install that never finished (the add-on stopped before it recorded the provider as installed): on a start where that provider is not selected, its directory SHALL be removed.
 
 #### Scenario: Uninstall keeps the login
 - **WHEN** the user deselects `muse`, restarts, then selects it again and restarts
 - **THEN** the provider directory is removed and recreated, and Muse Code is still logged in
+
+#### Scenario: Unfinished install removed on deselection
+- **WHEN** the add-on was stopped while installing `mistral-vibe`, and the user then removes `mistral-vibe` from `providers` and restarts the add-on
+- **THEN** the partly written `/data/agents/bin/mistral-vibe` is removed, the log says so, and `/data/home/.vibe` is kept
 
 ### Requirement: Hermes gateway runtime
 While `hermes` is selected and its CLI is installed, the add-on SHALL run and supervise Hermes' gateway runtime itself (in the foreground, declared as externally supervised), so that Hermes clients attach to it instead of starting one through the container's s6 supervisor. It SHALL restart the gateway when `hermes update` hands it back. Without `hermes` selected and installed it SHALL run no gateway and SHALL NOT retry. The gateway's logging SHALL stay in Hermes' own log directory.
