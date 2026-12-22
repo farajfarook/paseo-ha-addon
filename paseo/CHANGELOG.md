@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.3-1
+
+- Bundled Paseo **0.22.3** (was 0.22.2). Claude Opus 5.6 (the new default, with fast mode) and Claude Sonnet 5.6 are in the Claude model list, custom Claude models such as `claude-opus-5-6` keep their name in the model picker after a turn, and Mistral Vibe accounts signed in with OIDC and `VIBE_TOKEN_STORE=file` now show up in **Usage**.
+- The new Claude models need Claude Code 2.1.354 or later. The add-on installs the latest stable Claude Code on start (2.1.355 when this version was released), so a restart normally brings it; if the npm registry is unreachable or the upgrade is rolled back, the older version stays (see "Which versions are installed" in the documentation). The `Providers: claude <version>` line in the start log shows which one is running.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.11.0** when this version was released).
+
 ## 0.22.2-1
 
 - Bundled Paseo **0.22.2** (was 0.22.1). The mode picker and **Rewind** menu show again on idle or restarted chats, pasting text together with an image keeps the text, rewinding a message keeps its attachments, dictation no longer drops or repeats parts of what you said, and there are fixes for Claude Code, Codex, Pi, Oh My Pi, Antigravity, goose and **Import Session**.
