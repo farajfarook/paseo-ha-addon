@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.4-1
+
+- Bundled Paseo **0.22.4** (was 0.22.3). A new **Hide notification previews** toggle under **Settings → Notifications** (iOS and Android apps with push notifications; not the F-Droid build) keeps message text, commands and paths out of push notifications, gateway-prefixed Claude models (such as `gateway/claude-opus-5-5[1m]`) offer the `xhigh` effort level when the model supports it, voice mode no longer pauses between spoken sentences or keeps playing the thinking tone after you stop it, **Copy path** in Files keeps spaces at the start or end of file names, and several layout fixes (dialogs, sidebar rows at larger interface sizes, inline code next to CJK punctuation, dragging a tab over an HTML preview).
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.11.0** when this version was released).
+
 ## 0.22.3-1
 
 - Bundled Paseo **0.22.3** (was 0.22.2). Claude Opus 5.6 (the new default, with fast mode) and Claude Sonnet 5.6 are in the Claude model list, custom Claude models such as `claude-opus-5-6` keep their name in the model picker after a turn, and Mistral Vibe accounts signed in with OIDC and `VIBE_TOKEN_STORE=file` now show up in **Usage**.
