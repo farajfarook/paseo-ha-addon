@@ -164,8 +164,10 @@ survives restarts and updates, and is part of `/data` backups.
   (the server's URL, e.g. `http://192.168.1.20:8000/v1`) and `OPENAI_TTS_API_KEY` (its
   key; any value if it needs none, so your OpenAI key is not sent to it) to `env_vars`,
   or set the server in Paseo's voice settings (a server saved there is used instead of
-  `env_vars`). Without one the add-on logs a warning and
-  Paseo shows voice mode as unavailable; dictation keeps working.
+  `env_vars`). Without one the add-on logs a warning and Paseo shows voice mode as
+  unavailable; dictation keeps working. Use `https://` where the server supports it:
+  over plain `http://` that key and the reply text cross your network unencrypted, so
+  keep such a server on a trusted network.
 - Turn detection for voice mode always runs locally and stays tiny.
 
 ## Remote access: relay vs. direct port

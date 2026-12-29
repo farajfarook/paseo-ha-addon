@@ -164,7 +164,7 @@ if out="$(pcli "${OTHER}" wrong "${ADDON_IP}:6767")"; then
   fail "A) Paseo CLI on :6767 with a wrong password was admitted"
 elif grep -q "rejected the password" <<<"${out}"; then pass "A) Paseo CLI on :6767 with a wrong password is refused"
 else fail "A) Paseo CLI on :6767 with a wrong password failed for another reason: $(tail -n 2 <<<"${out}")"; fi
-if docker logs "${ADDON}" 2>&1 | grep -q "Refused a daemon password"; then pass "A) the daemon logged the refused password"
+if grep -q "Refused a daemon password" <<<"$(docker logs "${ADDON}" 2>&1)"; then pass "A) the daemon logged the refused password"
 else fail "A) the daemon did not log 'Refused a daemon password'"; fi
 if out="$(pcli "${OTHER}" "${PASSWORD}" "${ADDON_IP}:6767")"; then
   pass "A) Paseo CLI on :6767 with the right password is admitted"

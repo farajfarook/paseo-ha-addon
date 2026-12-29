@@ -195,7 +195,9 @@ The add-on does not fork Paseo. Its ingress adapter rewrites what the upstream w
 emits, so it depends on Paseo internals: root-absolute asset paths, the hard-coded `/ws`
 WebSocket path, the `window.__PASEO_INITIAL_DAEMON_CONNECTION__` hint, the daemon reading the password of a
 WebSocket from the upgrade's `Authorization: Bearer` header (direct-port password; the
-web UI's own `paseo.bearer.<token>` subprotocol is counted next to it), and, for the stale-host heal, the `@paseo:daemon-registry`
+anchor report does not inspect this, the direct-port test that CI runs on every PR does:
+its Paseo CLI handshake through ingress fails when Paseo drops it. The web UI's own
+`paseo.bearer.<token>` subprotocol is counted in the report), and, for the stale-host heal, the `@paseo:daemon-registry`
 and `paseo:last-workspace-route-selection` storage keys, the `/h/<serverId>/` routes and the
 `$PASEO_HOME/server-id` file. A version bump that moves one of those silently breaks
 the sidebar panel. Check them **before** raising the pin.
