@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0-1
+
+- Bundled Paseo **0.23.0** (was 0.22.4). Run work and personal Claude or Codex accounts side by side, Paseo keeps its state in a database (faster start and search, very long chats open instantly), terminals open immediately, dictation records first so it works offline and saves failed recordings, one **Plugins** screen for every connected host, photos straight from the composer on iOS and Android, and many fixes. Paseo moves your existing chats and settings over on the first start; to go back to an older add-on version, restore the backup Home Assistant made before the update.
+- Voice mode with `speech_provider: openai` now needs an OpenAI-compatible speech server: OpenAI retired its hosted text-to-speech, so Paseo 0.23 no longer speaks replies through OpenAI. Add `OPENAI_TTS_BASE_URL` (your server's URL) and `OPENAI_TTS_API_KEY` (its key; any value if it needs none) to `env_vars`, or set the server in Paseo's voice settings. Until then the add-on logs a warning and Paseo shows voice mode as unavailable. Dictation keeps working with `OPENAI_API_KEY` (Paseo now uses OpenAI's `gpt-transcribe`).
+- Paseo's new access control (**Settings → Access**, part of the experimental multiplayer hosts) is turned off on every add-on start, with a warning in the log: it would make the sidebar ask for an invite. Home Assistant decides who can open the sidebar; use the add-on's `password` option to protect direct access.
+- Fixed the sidebar not connecting in browsers when the add-on has a `password` with port 6767 mapped: the add-on no longer sends the password back to the browser as a WebSocket subprotocol, which browsers reject.
+- Push notifications are now sent only to phones whose sign-in still has access to that agent. If they stop after the update (Paseo expects this on hosts with a password), open the Paseo app once to resume them.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.12.0** when this version was released).
+
 ## 0.22.4-1
 
 - Bundled Paseo **0.22.4** (was 0.22.3). A new **Hide notification previews** toggle under **Settings → Notifications** (iOS and Android apps with push notifications; not the F-Droid build) keeps message text, commands and paths out of push notifications, gateway-prefixed Claude models (such as `gateway/claude-opus-5-5[1m]`) offer the `xhigh` effort level when the model supports it, voice mode no longer pauses between spoken sentences or keeps playing the thinking tone after you stop it, **Copy path** in Files keeps spaces at the start or end of file names, and several layout fixes (dialogs, sidebar rows at larger interface sizes, inline code next to CJK punctuation, dragging a tab over an HTML preview).

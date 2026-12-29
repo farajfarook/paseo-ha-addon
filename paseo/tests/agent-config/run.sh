@@ -366,6 +366,28 @@ check "openai speech: dictation stays on" in_app '[ "$PASEO_DICTATION_ENABLED" =
 check "openai speech: voice mode stays on" in_app '[ "$PASEO_VOICE_MODE_ENABLED" = true ]'
 check "openai speech: no unavailable warning" test "$(last_start_log | grep -c "cannot load on this platform")" = 0
 check "openai speech: no models directory" in_app '[ ! -e "$PASEO_HOME/models/local-speech" ]'
+# Paseo 0.23+ offers openai voice mode only with an OpenAI-compatible speech server
+# (OpenAI retired its hosted text-to-speech): without one the add-on warns.
+TTS_WARNING="Voice mode is unavailable: OpenAI retired"
+check "openai voice, no speech server: warning logged" test "$(last_start_log | grep -c "${TTS_WARNING}")" -ge 1
+speech_env_vars() { # speech_env_vars <json array> ('#' as the sed delimiter: URLs contain '/')
+  sed -i -E "s#\"env_vars\":\[[^]]*\]#\"env_vars\":$1#" "${WORK}/data/options.json"
+}
+speech_env_vars '[{"name":"OPENAI_TTS_BASE_URL","value":"http://tts.lan:8000/v1"}]'
+restart_app
+check "openai voice, OPENAI_TTS_BASE_URL server: no warning" test "$(last_start_log | grep -c "${TTS_WARNING}")" = 0
+speech_env_vars '[{"name":"OPENAI_BASE_URL","value":" https://API.openai.com/v1 "}]'
+restart_app
+check "openai voice, OPENAI_BASE_URL is api.openai.com: warning logged" test "$(last_start_log | grep -c "${TTS_WARNING}")" -ge 1
+# A server saved in the app's voice settings counts too (it wins over env_vars, as in Paseo).
+in_app 'paseo daemon config set features.voiceMode.tts "{\"provider\":\"openai\",\"baseUrl\":\"http://tts.lan:8000/v1\"}" --home "$PASEO_HOME"' >/dev/null 2>&1
+restart_app
+check "openai voice, server saved in the app: no warning" test "$(last_start_log | grep -c "${TTS_WARNING}")" = 0
+in_app 'paseo daemon config unset features.voiceMode.tts --home "$PASEO_HOME"' >/dev/null 2>&1
+speech_options openai true false
+speech_env_vars '[{"name":"MY_SECRET","value":"'"${SECRET}"'"}]'
+restart_app
+check "openai dictation only: no speech-server warning" test "$(last_start_log | grep -c "${TTS_WARNING}")" = 0
 
 # --- 9. Git access (47-git-auth.sh) --------------------------------------------
 # A throwaway git-over-ssh server (alpine + openssh + git) on the test network.

@@ -38,21 +38,15 @@ try {
 
 const password = escapeNginxString(process.env.PASEO_HA_NGINX_PASSWORD || "");
 let authHttp = "";
-let wsMap = "";
-let wsHeader = "";
 if (password) {
-  // HTTP: plain bearer on every proxied request. The browser never sends its
-  // own Authorization, so an unconditional override is safe.
+  // Plain bearer on every proxied request, WebSocket upgrades included: the
+  // daemon takes the password of a WebSocket from the upgrade's Authorization
+  // header. The browser never sends its own Authorization, so an unconditional
+  // override is safe. No paseo.bearer.* subprotocol is added: the daemon answers
+  // with the bearer subprotocol it was offered, and a browser that asked for no
+  // subprotocol fails the handshake on that answer (it would also hand the
+  // password to the browser).
   authHttp = `        proxy_set_header Authorization "Bearer ${password}";`;
-  // WebSocket: bearer goes in the paseo.bearer.* subprotocol. Keep whatever
-  // protocol list the client sent and append ours.
-  wsMap = [
-    "map $http_sec_websocket_protocol $paseo_ws_protocols {",
-    `    default "$http_sec_websocket_protocol, paseo.bearer.${password}";`,
-    `    ""      "paseo.bearer.${password}";`,
-    "}",
-  ].join("\n");
-  wsHeader = "        proxy_set_header Sec-WebSocket-Protocol $paseo_ws_protocols;";
 }
 
 const rawServerId = String(process.env.PASEO_HA_SERVER_ID || "").trim();
@@ -60,9 +54,7 @@ const serverId = /^[A-Za-z0-9_:-]{1,128}$/.test(rawServerId) ? rawServerId : "";
 
 const conf = tpl
   .replace(/@SERVER_ID@/g, serverId)
-  .replace(/@UPSTREAM_AUTH_HTTP@/g, authHttp)
-  .replace(/@WS_PROTOCOLS_MAP@/g, wsMap)
-  .replace(/@WS_PROTOCOLS_HEADER@/g, wsHeader);
+  .replace(/@UPSTREAM_AUTH_HTTP@/g, authHttp);
 
 try {
   fs.writeFileSync(outPath, conf, { mode: 0o600 });

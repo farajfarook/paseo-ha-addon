@@ -1,8 +1,8 @@
 # Ingress adapter template (design D3). Rendered by /etc/paseo-ha/init.d/50-nginx.sh
-# into /etc/nginx/http.d/paseo.conf by nginx/render.js, which substitutes four
-# tokens written below as UPSTREAM_AUTH_HTTP, WS_PROTOCOLS_MAP and
-# WS_PROTOCOLS_HEADER (direct-port password only) and SERVER_ID (the daemon's
-# server ID, read by the shim to heal a stale host) between at-signs. Never write
+# into /etc/nginx/http.d/paseo.conf by nginx/render.js, which substitutes two
+# tokens written below as UPSTREAM_AUTH_HTTP (direct-port password only) and
+# SERVER_ID (the daemon's server ID, read by the shim to heal a stale host)
+# between at-signs. Never write
 # those tokens with the at-signs inside a comment: the substitution is global
 # and would inject multi-line config into the comment.
 
@@ -18,7 +18,6 @@ map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;
 }
-@WS_PROTOCOLS_MAP@
 server {
     listen 8099 default_server;
     server_name _;
@@ -59,7 +58,6 @@ server {
         proxy_read_timeout 3600s;
         proxy_send_timeout 3600s;
 @UPSTREAM_AUTH_HTTP@
-@WS_PROTOCOLS_HEADER@
 
         sub_filter_once off;
         sub_filter_types application/javascript application/json text/css;

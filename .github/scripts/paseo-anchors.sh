@@ -4,8 +4,11 @@
 # The ingress adapter (nginx `sub_filter` rules in rootfs/opt/paseo-ha/nginx/
 # paseo.conf.tpl, rootfs/opt/paseo-ha/www/shim.js and nginx/render.js) depends on
 # internals of the bundled Paseo web UI: root-absolute asset paths, the hard-coded
-# "/ws" path, the daemon connection hint and the `paseo.bearer.<token>` WebSocket
-# subprotocol. This script prints those facts for one Paseo version, so a version
+# "/ws" path and the daemon connection hint. The `paseo.bearer.<token>` WebSocket
+# subprotocol count is a review aid: the web UI uses it for its own password, while
+# nginx sends the add-on's password as an `Authorization: Bearer` header (the
+# direct-port test proves the daemon accepts it on WebSocket upgrades). This script
+# prints those facts for one Paseo version, so a version
 # bump can be reviewed as a diff of the report instead of by reading a minified
 # bundle. See the repository README, section "Bumping Paseo".
 #

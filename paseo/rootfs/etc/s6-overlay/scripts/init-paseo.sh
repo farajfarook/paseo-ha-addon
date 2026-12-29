@@ -104,6 +104,23 @@ if stored="$(env -u PASEO_PASSWORD paseo daemon config get daemon.auth.password 
   fi
 fi
 
+# Paseo 0.23 adds access control (Settings > Access in the app, `paseo access enable`):
+# when it is on, every connection except the local CLI needs an invite or the daemon
+# password. The sidebar reaches the daemon through nginx without an invite, and with the
+# password only when the add-on's password is in use, so devices that were never invited
+# (or a browser whose storage was cleared) would be locked out of the sidebar. Turn it
+# off on every start, like the password above. No daemon runs yet, so `paseo access`
+# edits Paseo's database directly. Without the database nothing can have turned it on.
+if [[ -f "${PASEO_HOME}/paseo.db" ]] \
+   && access="$(env -u PASEO_PASSWORD paseo access status --home "${PASEO_HOME}" --json 2>/dev/null)" \
+   && [[ "$(jq -r '.mode // "open"' <<<"${access}" 2>/dev/null)" != open ]]; then
+  if env -u PASEO_PASSWORD paseo access disable --home "${PASEO_HOME}" >/dev/null 2>&1; then
+    ph_log_warn "Turned off access control set in the Paseo app: it would make the sidebar ask for an invite. Home Assistant controls who can open the sidebar; use the add-on's password option (with port ${PASEO_HA_DAEMON_PORT} mapped) to protect direct access."
+  else
+    ph_log_warn "Could not turn off access control set in the Paseo app; the sidebar may ask for an invite"
+  fi
+fi
+
 LOG_LEVEL="$(ph_opt .log_level info)"
 ph_env_set PASEO_LOG_CONSOLE_LEVEL "${LOG_LEVEL}"
 
@@ -163,6 +180,31 @@ while IFS= read -r entry; do
   ph_env_set "${name}" "${value}"
   ph_log_info "Exported environment variable ${name}"
 done < <(jq -c '(.env_vars // [])[]' "${PASEO_HA_OPTIONS_FILE}" 2>/dev/null)
+
+# --- OpenAI text-to-speech (Paseo 0.23+) ----------------------------------------
+# OpenAI retired its hosted text-to-speech, so with the openai provider Paseo 0.23+ offers
+# voice mode (which speaks its replies) only with an OpenAI-compatible server: OPENAI_TTS_BASE_URL or
+# OPENAI_BASE_URL from env_vars, or a server URL saved in the app's voice settings (that
+# one wins, as in Paseo). Warn when there is none; dictation is not affected. The URL is judged like Paseo does it:
+# none, api.openai.com or anything that is not an http(s) URL cannot speak.
+if [[ "${VOICE}" == true && "${SPEECH_PROVIDER}" == openai ]]; then
+  saved_tts="$(paseo daemon config get features.voiceMode.tts --home "${PASEO_HOME}" --json 2>/dev/null || true)"
+  if ! PH_SAVED_TTS="${saved_tts}" node -e '
+    const pick = (...values) => values.map((v) => (typeof v === "string" ? v.trim() : "")).find(Boolean);
+    let saved;
+    try { saved = JSON.parse(process.env.PH_SAVED_TTS || "{}").value; } catch { saved = undefined; }
+    const savedUrl = saved && saved.provider === "openai" ? saved.baseUrl : undefined;
+    const url = pick(savedUrl) ?? pick(process.env.OPENAI_TTS_BASE_URL, process.env.OPENAI_BASE_URL);
+    let host = "";
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") host = parsed.hostname.toLowerCase();
+    } catch { host = ""; }
+    process.exit(host !== "" && host !== "api.openai.com" ? 0 : 1);
+  ' 2>/dev/null; then
+    ph_log_warn "Voice mode is unavailable: OpenAI retired its hosted text-to-speech, so Paseo needs an OpenAI-compatible speech server to speak replies. Add OPENAI_TTS_BASE_URL (the server's URL) and OPENAI_TTS_API_KEY (its key, any value if it needs none) to env_vars. Dictation keeps working with OPENAI_API_KEY."
+  fi
+fi
 
 # --- Drop-in hooks ---------------------------------------------------------------
 # Each hook runs in its own bash process with common.sh sourced and the daemon env
