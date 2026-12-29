@@ -116,7 +116,7 @@ if [[ -f "${PASEO_HOME}/paseo.db" ]]; then
   if ! access="$(env -u PASEO_PASSWORD paseo access status --home "${PASEO_HOME}" --json 2>"${access_err}")" \
      || ! access_mode="$(jq -er '.mode' <<<"${access}" 2>/dev/null)"; then
     # With --json the CLI reports errors as JSON on stderr; fall back to the last line.
-    access_why="$(jq -r '.error.message // empty' "${access_err}" 2>/dev/null)"
+    access_why="$(jq -r '.error.message // empty' "${access_err}" 2>/dev/null || true)"
     [[ -n "${access_why}" ]] || access_why="$(tail -n 1 "${access_err}")"
     ph_log_warn "Could not read Paseo's access control setting (${access_why:-unexpected output}); if it is on, the sidebar may ask for an invite"
   elif [[ "${access_mode}" != open ]]; then
