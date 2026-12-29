@@ -111,14 +111,22 @@ fi
 # (or a browser whose storage was cleared) would be locked out of the sidebar. Turn it
 # off on every start, like the password above. No daemon runs yet, so `paseo access`
 # edits Paseo's database directly. Without the database nothing can have turned it on.
-if [[ -f "${PASEO_HOME}/paseo.db" ]] \
-   && access="$(env -u PASEO_PASSWORD paseo access status --home "${PASEO_HOME}" --json 2>/dev/null)" \
-   && [[ "$(jq -r '.mode // "open"' <<<"${access}" 2>/dev/null)" != open ]]; then
-  if env -u PASEO_PASSWORD paseo access disable --home "${PASEO_HOME}" >/dev/null 2>&1; then
-    ph_log_warn "Turned off access control set in the Paseo app: it would make the sidebar ask for an invite. Home Assistant controls who can open the sidebar; use the add-on's password option (with port ${PASEO_HA_DAEMON_PORT} mapped) to protect direct access."
-  else
-    ph_log_warn "Could not turn off access control set in the Paseo app; the sidebar may ask for an invite"
+if [[ -f "${PASEO_HOME}/paseo.db" ]]; then
+  access_err="$(mktemp)"
+  if ! access="$(env -u PASEO_PASSWORD paseo access status --home "${PASEO_HOME}" --json 2>"${access_err}")" \
+     || ! access_mode="$(jq -er '.mode' <<<"${access}" 2>/dev/null)"; then
+    # With --json the CLI reports errors as JSON on stderr; fall back to the last line.
+    access_why="$(jq -r '.error.message // empty' "${access_err}" 2>/dev/null)"
+    [[ -n "${access_why}" ]] || access_why="$(tail -n 1 "${access_err}")"
+    ph_log_warn "Could not read Paseo's access control setting (${access_why:-unexpected output}); if it is on, the sidebar may ask for an invite"
+  elif [[ "${access_mode}" != open ]]; then
+    if env -u PASEO_PASSWORD paseo access disable --home "${PASEO_HOME}" >/dev/null 2>&1; then
+      ph_log_warn "Turned off access control set in the Paseo app: it would make the sidebar ask for an invite. Home Assistant controls who can open the sidebar; use the add-on's password option (with port ${PASEO_HA_DAEMON_PORT} mapped) to protect direct access."
+    else
+      ph_log_warn "Could not turn off access control set in the Paseo app; the sidebar may ask for an invite"
+    fi
   fi
+  rm -f "${access_err}"
 fi
 
 LOG_LEVEL="$(ph_opt .log_level info)"
@@ -182,27 +190,34 @@ while IFS= read -r entry; do
 done < <(jq -c '(.env_vars // [])[]' "${PASEO_HA_OPTIONS_FILE}" 2>/dev/null)
 
 # --- OpenAI text-to-speech (Paseo 0.23+) ----------------------------------------
-# OpenAI retired its hosted text-to-speech, so with the openai provider Paseo 0.23+ offers
-# voice mode (which speaks its replies) only with an OpenAI-compatible server: OPENAI_TTS_BASE_URL or
-# OPENAI_BASE_URL from env_vars, or a server URL saved in the app's voice settings (that
-# one wins, as in Paseo). Warn when there is none; dictation is not affected. The URL is judged like Paseo does it:
-# none, api.openai.com or anything that is not an http(s) URL cannot speak.
+# OpenAI retired its hosted text-to-speech, so with the openai provider Paseo 0.23+
+# offers voice mode (which speaks its replies) only with an OpenAI-compatible server:
+# a server URL saved in the app's voice settings, else OPENAI_TTS_BASE_URL, else
+# OPENAI_BASE_URL (the same order as Paseo; a saved URL wins over env_vars). Warn when
+# the URL that wins cannot speak: none, api.openai.com, or not an http(s) URL (judged
+# like Paseo). Dictation is not affected. The check exits 0 when the URL can speak,
+# 2 when an unusable URL saved in the app wins, 1 otherwise.
 if [[ "${VOICE}" == true && "${SPEECH_PROVIDER}" == openai ]]; then
   saved_tts="$(paseo daemon config get features.voiceMode.tts --home "${PASEO_HOME}" --json 2>/dev/null || true)"
-  if ! PH_SAVED_TTS="${saved_tts}" node -e '
+  tts_check=0
+  PH_SAVED_TTS="${saved_tts}" node -e '
     const pick = (...values) => values.map((v) => (typeof v === "string" ? v.trim() : "")).find(Boolean);
     let saved;
     try { saved = JSON.parse(process.env.PH_SAVED_TTS || "{}").value; } catch { saved = undefined; }
-    const savedUrl = saved && saved.provider === "openai" ? saved.baseUrl : undefined;
-    const url = pick(savedUrl) ?? pick(process.env.OPENAI_TTS_BASE_URL, process.env.OPENAI_BASE_URL);
+    const savedUrl = pick(saved && saved.provider === "openai" ? saved.baseUrl : undefined);
+    const url = savedUrl ?? pick(process.env.OPENAI_TTS_BASE_URL, process.env.OPENAI_BASE_URL);
     let host = "";
     try {
       const parsed = new URL(url);
       if (parsed.protocol === "http:" || parsed.protocol === "https:") host = parsed.hostname.toLowerCase();
     } catch { host = ""; }
-    process.exit(host !== "" && host !== "api.openai.com" ? 0 : 1);
-  ' 2>/dev/null; then
-    ph_log_warn "Voice mode is unavailable: OpenAI retired its hosted text-to-speech, so Paseo needs an OpenAI-compatible speech server to speak replies. Add OPENAI_TTS_BASE_URL (the server's URL) and OPENAI_TTS_API_KEY (its key, any value if it needs none) to env_vars. Dictation keeps working with OPENAI_API_KEY."
+    if (host !== "" && host !== "api.openai.com") process.exit(0);
+    process.exit(savedUrl !== undefined ? 2 : 1);
+  ' 2>/dev/null || tts_check=$?
+  if [[ "${tts_check}" == 2 ]]; then
+    ph_log_warn "Voice mode is unavailable: OpenAI retired its hosted text-to-speech, and the speech server saved in Paseo's voice settings is not an OpenAI-compatible server (it is used instead of env_vars). Replace or clear it there. Dictation keeps working with OPENAI_API_KEY."
+  elif [[ "${tts_check}" != 0 ]]; then
+    ph_log_warn "Voice mode is unavailable: OpenAI retired its hosted text-to-speech, so Paseo needs an OpenAI-compatible speech server to speak replies. Add OPENAI_TTS_BASE_URL (the server's URL) and OPENAI_TTS_API_KEY (its key, any value if it needs none) to env_vars, or set the server in Paseo's voice settings. Dictation keeps working with OPENAI_API_KEY."
   fi
 fi
 

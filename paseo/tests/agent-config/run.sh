@@ -383,11 +383,19 @@ check "openai voice, OPENAI_BASE_URL is api.openai.com: warning logged" test "$(
 in_app 'paseo daemon config set features.voiceMode.tts "{\"provider\":\"openai\",\"baseUrl\":\"http://tts.lan:8000/v1\"}" --home "$PASEO_HOME"' >/dev/null 2>&1
 restart_app
 check "openai voice, server saved in the app: no warning" test "$(last_start_log | grep -c "${TTS_WARNING}")" = 0
+# A saved api.openai.com URL wins over a usable OPENAI_TTS_BASE_URL: the warning says to fix the saved one.
+in_app 'paseo daemon config set features.voiceMode.tts "{\"provider\":\"openai\",\"baseUrl\":\"https://api.openai.com/v1\"}" --home "$PASEO_HOME"' >/dev/null 2>&1
+speech_env_vars '[{"name":"OPENAI_TTS_BASE_URL","value":"http://tts.lan:8000/v1"}]'
+restart_app
+check "openai voice, saved api.openai.com wins over env_vars: warning names the voice settings" \
+  test "$(last_start_log | grep "${TTS_WARNING}" | grep -c "saved in Paseo's voice settings")" -ge 1
 in_app 'paseo daemon config unset features.voiceMode.tts --home "$PASEO_HOME"' >/dev/null 2>&1
 speech_options openai true false
 speech_env_vars '[{"name":"MY_SECRET","value":"'"${SECRET}"'"}]'
 restart_app
 check "openai dictation only: no speech-server warning" test "$(last_start_log | grep -c "${TTS_WARNING}")" = 0
+# Every start since the first has Paseo's database: the access-control check must read it.
+check "access control setting read on every start" test "$(docker logs "${APP}" 2>&1 | grep -c "Could not read Paseo's access control")" = 0
 
 # --- 9. Git access (47-git-auth.sh) --------------------------------------------
 # A throwaway git-over-ssh server (alpine + openssh + git) on the test network.

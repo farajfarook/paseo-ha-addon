@@ -163,7 +163,8 @@ survives restarts and updates, and is part of `/data` backups.
   speech server (for example one you run on your network). Add `OPENAI_TTS_BASE_URL`
   (the server's URL, e.g. `http://192.168.1.20:8000/v1`) and `OPENAI_TTS_API_KEY` (its
   key; any value if it needs none, so your OpenAI key is not sent to it) to `env_vars`,
-  or set the server in Paseo's voice settings. Without one the add-on logs a warning and
+  or set the server in Paseo's voice settings (a server saved there is used instead of
+  `env_vars`). Without one the add-on logs a warning and
   Paseo shows voice mode as unavailable; dictation keeps working.
 - Turn detection for voice mode always runs locally and stays tiny.
 
@@ -653,7 +654,8 @@ Open the add-on **Log** tab. The daemon's own output is there too.
 | `A password is set but port 6767 is not mapped...` | Harmless: the password only applies to the direct port. Ingress never asks for it. |
 | `Removed the daemon password set in the Paseo app...` | A password set in Paseo (Settings → Devices or `paseo daemon set-password`) was removed so the sidebar keeps working without one. Use the add-on's `password` option for direct access. |
 | `Turned off access control set in the Paseo app...` | Access control (Settings → Access or `paseo access enable`) was turned off so the sidebar keeps working without an invite. Use the add-on's `password` option for direct access. |
-| `Voice mode is unavailable: OpenAI retired its hosted text-to-speech...` | `voice_mode` with `speech_provider: openai` but no OpenAI-compatible speech server: add `OPENAI_TTS_BASE_URL` and `OPENAI_TTS_API_KEY` to `env_vars` (see [Voice and dictation](#voice-and-dictation)). Dictation still works. |
+| `Voice mode is unavailable: OpenAI retired its hosted text-to-speech...` | `voice_mode` with `speech_provider: openai` but no OpenAI-compatible speech server: add `OPENAI_TTS_BASE_URL` and `OPENAI_TTS_API_KEY` to `env_vars`, or set the server in Paseo's voice settings (see [Voice and dictation](#voice-and-dictation)). Dictation still works. |
+| `...the speech server saved in Paseo's voice settings is not an OpenAI-compatible server...` | A server URL saved in Paseo's voice settings is used instead of `env_vars`, and it points at `api.openai.com` (or is not an http(s) URL). Replace or clear it in Paseo's voice settings. |
 | `Local speech engine (sherpa-onnx-node) cannot load on this platform` | Dictation and voice mode were turned off and nothing was downloaded. Use `speech_provider: openai` with `OPENAI_API_KEY` in `env_vars`. |
 | `Provider <id> could not be installed or does not run on <arch>` | That provider is disabled in Paseo and retried on the next start. Pi and the other providers still work. For `muse`, `antigravity`, `fx`, `goose`, `hermes` and `mistral-vibe` this can also mean the vendor's installer could not be downloaded, or (Hermes) did not finish within 30 minutes. |
 | `Provider <id> has no build for <arch> that runs on this image (only for <arches>)` | That vendor publishes no build of its CLI for this machine's architecture that runs on the add-on's Alpine image (Mistral Vibe: amd64 only). Nothing is downloaded and the provider stays disabled; remove it from `providers` to silence the warning. |

@@ -105,6 +105,10 @@ The add-on SHALL expose options to enable dictation and voice mode and to choose
 - **WHEN** the user enables voice mode with the `openai` speech provider but configures no OpenAI-compatible speech server, or only `api.openai.com`
 - **THEN** the daemon still starts, dictation keeps working, and the add-on log explains that voice mode is unavailable and which environment variables to add
 
+#### Scenario: Unusable speech server saved in Paseo's voice settings
+- **WHEN** the user enables voice mode with the `openai` speech provider and Paseo's voice settings hold a server URL that is `api.openai.com` or not an http(s) URL
+- **THEN** the add-on log explains that voice mode is unavailable because of the saved server, which is used instead of the environment options, and that it must be replaced or cleared there
+
 #### Scenario: Local speech unsupported on platform
 - **WHEN** the user enables local speech on a platform where the local speech engine cannot load
 - **THEN** the daemon still starts, the Paseo UI remains usable, and the add-on log explains that local speech is unavailable
