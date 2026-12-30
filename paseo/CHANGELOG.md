@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.2-1
+
+- Bundled Paseo **0.23.2** (was 0.23.0). Archived agents list, page and search quickly (on hosts with thousands of them Paseo no longer reads every record and stalls), the **Updating messages** banner no longer stays up for about a minute after opening a cached chat, separate Codex seats in the same ChatGPT Team, Business or Enterprise workspace get their own usage cards (Codex usage card visibility and order reset once), and edited workspaces with empty optional fields load again.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.12.0** when this version was released).
+
 ## 0.23.0-1
 
 - Bundled Paseo **0.23.0** (was 0.22.4). Run work and personal Claude or Codex accounts side by side, Paseo keeps its state in a database (faster start and search, very long chats open instantly), terminals open immediately, dictation records first so it works offline and saves failed recordings, one **Plugins** screen for every connected host, photos straight from the composer on iOS and Android, and many fixes. Paseo moves your existing chats and settings over on the first start; to go back to an older add-on version, restore the backup Home Assistant made before the update.
