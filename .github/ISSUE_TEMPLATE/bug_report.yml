@@ -1,12 +1,12 @@
 name: Bug report
-description: Something in the add-on does not work.
+description: Something in the Paseo app for Home Assistant (formerly add-on) does not work.
 labels: [bug]
 body:
   - type: input
     id: addon_version
     attributes:
-      label: Add-on version
-      placeholder: e.g. 0.11.4-1 (Settings → Add-ons → Paseo)
+      label: App version
+      placeholder: e.g. 0.11.4-1 (Settings → Apps → Paseo)
     validations:
       required: true
   - type: input
@@ -38,8 +38,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Add-on log
-      description: Paste the relevant part of the add-on **Log** tab. Remove tokens and secrets.
+      label: App log
+      description: Paste the relevant part of the app **Log** tab. Remove tokens and secrets.
       render: text
     validations:
       required: true

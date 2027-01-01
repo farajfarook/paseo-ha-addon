@@ -1,4 +1,4 @@
-# Home Assistant Add-on: Paseo
+# Home Assistant App: Paseo
 
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
@@ -26,7 +26,7 @@ Paseo is © the Paseo authors and licensed under the
 [Apache License 2.0](https://github.com/getpaseo/paseo/blob/main/LICENSE).
 `icon.png` and `logo.png` are rendered from Paseo's
 [`packages/website/public/logo.svg`](https://github.com/getpaseo/paseo/blob/main/packages/website/public/logo.svg)
-under that license. This add-on is not affiliated with or endorsed by the Paseo project.
+under that license. This app is not affiliated with or endorsed by the Paseo project.
 
 [aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg
 [amd64-shield]: https://img.shields.io/badge/amd64-yes-green.svg

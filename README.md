@@ -1,4 +1,4 @@
-# Paseo Home Assistant Add-on
+# Paseo app for Home Assistant (formerly add-on)
 
 [![Show the Paseo app on my Home Assistant](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=b498db88_paseo&repository_url=https%3A%2F%2Fgithub.com%2Ffarajfarook%2Fpaseo-ha-addon)
 [![Add app repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ffarajfarook%2Fpaseo-ha-addon)
@@ -11,7 +11,7 @@
 sidebar or your phone, with a config check and git rollback built in.**
 
 [Paseo](https://paseo.sh) is a self-hosted daemon and web UI for coding agents. This
-add-on runs it on your Home Assistant box. It opens as a sidebar panel, and Home Assistant
+app runs it on your Home Assistant box. It opens as a sidebar panel, and Home Assistant
 handles the login. Agents start inside your Home Assistant configuration with live API
 access. Ask for an automation. The agent edits the YAML, runs a config check, reloads the
 domain and verifies the result against real entity states.
@@ -23,7 +23,7 @@ domain and verifies the result against real entity states.
   <a href="https://youtu.be/jiKUqDyML24">&#9654; Watch the 80-second demo on YouTube</a>
 </p>
 
-## Why this add-on
+## Why this app
 
 - **Twelve agents, your subscription.** Claude Code, Codex, GitHub Copilot, OpenCode, Pi
   (default), Oh My Pi, Muse Code (Meta), Antigravity (Google), fx (Vercel Labs), goose
@@ -33,17 +33,17 @@ domain and verifies the result against real entity states.
   Paseo iOS/Android/desktop apps connect through Paseo's encrypted relay or a direct port.
 - **Always current.** Every selected npm agent CLI is installed at its latest stable release
   on each start, with automatic rollback if a new release does not run. No waiting for an
-  add-on update to get a new Claude or Codex. Muse Code, Antigravity and fx update
+  app update to get a new Claude or Codex. Muse Code, Antigravity and fx update
   themselves; goose stays at its first-installed version until you run its installer again,
   Hermes until you run `hermes update`, and Mistral Vibe until you delete its folder and restart.
 - **Knows Home Assistant.** Agents get the Core REST and WebSocket APIs and the `ha` CLI.
   Pi, Claude, Codex and OpenCode also get the Home Assistant MCP server (auto-wired when
-  enabled), and the agents the add-on configures get a bundled HA skill that enforces
+  enabled), and the agents the app configures get a bundled HA skill that enforces
   edit → `check_config` → reload → verify. Muse Code, Antigravity, fx, goose, Hermes and
   Mistral Vibe start without the skill and the MCP tools.
 - **Undo button.** Optional git snapshots of `/homeassistant` so every agent change is a
   commit you can review or revert.
-- **Sees your whole box.** `/homeassistant`, every add-on's config (Node-RED, ESPHome, …),
+- **Sees your whole box.** `/homeassistant`, every app's config (Node-RED, ESPHome, …),
   `/share`, `/media`, `/backup`, plus `git`, `gh` and SSH keys for your dotfiles repo.
 - **No second login.** Ingress uses your Home Assistant session. No ports, tokens or pairing
   unless you want remote access.
@@ -66,33 +66,33 @@ URL, so the URL has to stay put for existing installs.
 
 Requirements: Home Assistant OS or Supervised, 64-bit (`amd64` or `aarch64`, e.g.
 Raspberry Pi 4/5), internet access on first start, and an account or API key for the
-agents you select. The add-on itself is free.
+agents you select. The app itself is free.
 
 Full setup, every option and the troubleshooting guide are in
 [`paseo/DOCS.md`](paseo/DOCS.md).
 
-## How it compares with the Claude Code terminal add-ons
+## How it compares with the Claude Code terminal apps
 
-Several community add-ons put Claude Code in a web terminal inside Home Assistant. They
-proved people want this. This add-on is the next step:
+Several community apps put Claude Code in a web terminal inside Home Assistant. They
+proved people want this. This app is the next step:
 
-| | Terminal add-ons | Paseo add-on |
+| | Terminal apps | This app |
 |---|---|---|
 | Agents | Claude Code only | 12, selectable, mixed |
 | Interface | `ttyd` terminal in an iframe | Paseo web UI: chat, diffs, files, terminals, voice |
 | Mobile | terminal in a phone browser | Paseo mobile apps via relay, or the web UI |
 | Agent version | baked into the image | npm agents: latest stable on every start, auto-rollback; Muse Code, Antigravity, fx: self-updating; goose: rerun its installer; Hermes: `hermes update`; Mistral Vibe: delete its install folder, then restart |
-| HA awareness | manual | HA APIs and `ha` CLI for all; HA MCP server and bundled skill for the agents the add-on configures |
+| HA awareness | manual | HA APIs and `ha` CLI for all; HA MCP server and bundled skill for the agents the app configures |
 | Safety net | none | config check before reload, optional git snapshots |
-| Other add-on configs | usually not mounted | `/addon_configs` read-write |
+| Other apps' configs | usually not mounted | `/addon_configs` read-write |
 
 ## Security, in one paragraph
 
 Agents run as root in the container with read-write access to your live configuration
 and a Home Assistant token with Supervisor `manager` rights. Anyone who can open the panel
-can drive them. That is what makes the add-on useful and what makes it dangerous, so the
+can drive them. That is what makes the app useful and what makes it dangerous, so the
 bundled guidance never exposes values from `secrets.yaml`, forbids editing `.storage/` while
-Core runs, requires your approval before changing other add-ons or restarting Core, and
+Core runs, requires your approval before changing other apps or restarting Core, and
 requires a config check before every reload. `git_snapshot` gives you a revert. Read [Security and trust model](paseo/DOCS.md#security-and-trust-model) before
 you enable it, keep a backup, and give the panel only to people you trust with your home.
 
@@ -105,7 +105,7 @@ well, and voice mode sends its replies to the OpenAI-compatible speech server yo
 for speaking them. Paseo itself is self-hosted and has no telemetry. The optional relay is
 end-to-end encrypted.
 
-**What does it cost?** Nothing for the add-on. Agents use your existing subscription
+**What does it cost?** Nothing for the app. Agents use your existing subscription
 (Claude Pro/Max, ChatGPT Plus/Pro, Copilot, Google, Meta) or API key.
 
 **Which agent should I start with?** Pi is on by default and works with any model provider
@@ -120,7 +120,7 @@ port.
 
 ## Versioning
 
-Versions are `<paseo>-<rev>`: the bundled Paseo release plus an add-on revision. See
+Versions are `<paseo>-<rev>`: the bundled Paseo release plus an app revision. See
 [`paseo/CHANGELOG.md`](paseo/CHANGELOG.md) and the
 [GitHub releases](https://github.com/farajfarook/paseo-ha-addon/releases).
 
@@ -135,7 +135,7 @@ If this saved you an evening, a star helps other Home Assistant users find it.
 ## License
 
 Apache-2.0, matching upstream Paseo. See [LICENSE](LICENSE). Paseo is © the Paseo
-authors; this add-on is not affiliated with or endorsed by the Paseo project.
+authors; this app is not affiliated with or endorsed by the Paseo project.
 
 ---
 
@@ -147,7 +147,7 @@ authors; this add-on is not affiliated with or endorsed by the Paseo project.
 Home Assistant installs the pre-built image whose tag equals `version` in
 [`paseo/config.yaml`](paseo/config.yaml) on `main`
 (`ghcr.io/farajfarook/{arch}-addon-paseo:<version>`). The version is
-`<paseo>-<rev>`: the pinned Paseo release plus an add-on revision that resets to
+`<paseo>-<rev>`: the pinned Paseo release plus an app revision that resets to
 `1` on every Paseo bump. Releasing is automatic once a bump reaches `main`:
 
 1. On a branch, bump `version` in `paseo/config.yaml` (for example `0.10.3-2`, or
@@ -191,7 +191,7 @@ Rules:
 
 ## Bumping Paseo
 
-The add-on does not fork Paseo. Its ingress adapter rewrites what the upstream web UI
+The app does not fork Paseo. Its ingress adapter rewrites what the upstream web UI
 emits, so it depends on Paseo internals: root-absolute asset paths, the hard-coded `/ws`
 WebSocket path, the `window.__PASEO_INITIAL_DAEMON_CONNECTION__` hint, the daemon reading the password of a
 WebSocket from the upgrade's `Authorization: Bearer` header (direct-port password; the
@@ -242,7 +242,7 @@ the sidebar panel. Check them **before** raising the pin.
    - Record the new Paseo version's facts in `openspec/changes/.../design.md` D3.
 
 4. **Re-pin and document**: `PASEO_VERSION` in `paseo/Dockerfile` and `paseo/build.yaml`
-   (both must match), `HA_CLI_VERSION` if it moves with it, the add-on
+   (both must match), `HA_CLI_VERSION` if it moves with it, the app
    `version` in `paseo/config.yaml`, and a new `paseo/CHANGELOG.md` entry naming the Paseo
    version.
 

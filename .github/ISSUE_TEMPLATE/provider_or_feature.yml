@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: proposal
     attributes:
-      label: What would you like the add-on to do?
+      label: What would you like the app to do?
     validations:
       required: true
   - type: input
