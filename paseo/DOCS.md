@@ -1,4 +1,4 @@
-# Home Assistant Add-on: Paseo
+# Home Assistant App: Paseo
 
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
@@ -6,12 +6,12 @@
 Configure Home Assistant with coding agents.
 
 [Paseo](https://paseo.sh) is a self-hosted daemon plus web UI for coding agents. This
-add-on runs it on your Home Assistant machine and opens it from the HA sidebar, so an
+app runs it on your Home Assistant machine and opens it from the HA sidebar, so an
 agent can read and edit your Home Assistant configuration and check its work against the
 live API instead of guessing.
 
 Pick the agents you want in the `providers` option (Pi, Claude, Codex, Copilot, OpenCode,
-Oh My Pi, Muse Code, Antigravity, fx, goose, Hermes, Mistral Vibe; Pi by default). On every start the add-on
+Oh My Pi, Muse Code, Antigravity, fx, goose, Hermes, Mistral Vibe; Pi by default). On every start the app
 installs the latest stable release of each selected npm CLI, installs the six remaining ones with
 their vendor's own installer, and enables each in Paseo. The first start needs internet access.
 
@@ -40,9 +40,10 @@ their vendor's own installer, and enables each in Paseo. The first start needs i
 
 ## Installation
 
-Home Assistant renamed add-ons to **apps** in 2026.2. Same thing, new name; this
-documentation still says add-on in places. The repository keeps its name because the
-Supervisor derives the app id (`b498db88_paseo`) from the repository URL.
+Home Assistant renamed add-ons to **apps** in 2026.2. Same thing, new name. Here "the app"
+means this Home Assistant app; Paseo's own phone and desktop clients are called Paseo's
+mobile and desktop apps. The repository keeps "add-on" in its name because the Supervisor
+derives the app id (`b498db88_paseo`) from the repository URL.
 
 1. **Settings → Apps → Install app**, then the **⋮** menu (top right) → **Repositories**
    and add: `https://github.com/farajfarook/paseo-ha-addon`. Or use the **Show app**
@@ -59,8 +60,8 @@ state, agent logins, installed agents) survives updates and is included in HA ba
 
 Uninstalling deletes `/data`, but the daemon's server ID normally comes back the same on
 a reinstall. It is derived from your Home Assistant instance ID (`/homeassistant/.storage/core.uuid`)
-and the add-on, so the panel and paired Paseo apps recognise the new install as the same
-host. If that file can't be read, the add-on uses a random ID, which survives restarts and
+and the app, so the panel and Paseo's paired mobile and desktop apps recognise the new install as the same
+host. If that file can't be read, the app uses a random ID, which survives restarts and
 updates but not a reinstall. If the browser still
 remembers an older ID (for example after restoring an older backup), the panel drops the
 old host entry by itself and connects to the running daemon. Sessions from before the
@@ -83,12 +84,12 @@ verifies the entity state and reports the result — see
 Terminals opened from Paseo run inside this container, with the same `HOME` and the same
 environment the agents get, which is where you log agents in and run `ha` yourself.
 Programs in a terminal keep running when the Paseo daemon restarts or crashes. Restarting or
-updating the add-on closes all terminals, because the whole container restarts.
+updating the app closes all terminals, because the whole container restarts.
 
 ## Options reference
 
 Set these under **Configuration** on the app's page (**Settings → Apps → Paseo**). All of them take effect on the next
-add-on start.
+app start.
 
 | Option | Type / default | Effect |
 |---|---|---|
@@ -98,7 +99,7 @@ add-on start.
 | `env_vars` | list of `{name, value}`, `[]` | Environment variables exported to the daemon and therefore to every agent — e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. **Only the names are logged, never the values.** |
 | `password` | string, empty | Password required for direct-port access. It is never asked for on the sidebar/ingress path. See [Relay vs. direct port](#remote-access-relay-vs-direct-port). |
 | `hostnames` | list of strings, `[]` | Extra DNS names the daemon accepts on the direct port (`PASEO_HOSTNAMES`), e.g. `paseo.example.com`, when you reach HA through a proxy or a custom name. |
-| `log_level` | `trace`/`debug`/`info`/`warn`/`error`, `info` | Paseo daemon console log level, visible in the add-on **Log** tab. |
+| `log_level` | `trace`/`debug`/`info`/`warn`/`error`, `info` | Paseo daemon console log level, visible in the app **Log** tab. |
 | `dictation` | boolean, `false` | Enable speech-to-text dictation in Paseo. |
 | `voice_mode` | boolean, `false` | Enable full voice conversations in Paseo. |
 | `speech_provider` | `local` / `openai`, `local` | Which speech engine backs dictation/voice when they are enabled. `openai` requires `OPENAI_API_KEY` in `env_vars`; voice mode also needs an OpenAI-compatible speech server (see [Voice and dictation](#voice-and-dictation)). |
@@ -110,38 +111,38 @@ you want direct access from your LAN.
 
 ## Which settings live where
 
-The add-on owns a handful of Paseo settings and deliberately leaves the rest to Paseo.
+The app owns a handful of Paseo settings and deliberately leaves the rest to Paseo.
 
-**Fixed by the add-on** (not exposed, do not fight them): the daemon listen address and
+**Fixed by the app** (not exposed, do not fight them): the daemon listen address and
 web UI (`PASEO_LISTEN`, `PASEO_WEB_UI_ENABLED`), `PASEO_HOME`, trusted-proxy handling,
 console log format, and the process environment (`HOME=/data/home`, the agent config
 dirs). Anything listed in the options table above is applied as an environment variable on
 every start.
 
-**Owned by Paseo's Settings screen** (never set by this add-on, so they stay editable and
+**Owned by Paseo's Settings screen** (never set by this app, so they stay editable and
 survive restarts): MCP injection into agents, browser tools, auto-archive after merge,
 terminal and agent profiles, plugins, system prompt append, skills
 handling, git limits, and the voice LLM provider/model.
 
 Because environment variables lock a setting in Paseo (the UI reports it as an override),
-the add-on only uses them for options that are add-on-owned or start-up-only. If you set
+the app only uses them for options that are app-owned or start-up-only. If you set
 one of the Paseo-owned settings through `env_vars` yourself, Paseo will show it as
 overridden — that is expected.
 
-**Owned by the add-on:** which agent providers are enabled (`agents.providers.<id>.enabled`).
+**Owned by the app:** which agent providers are enabled (`agents.providers.<id>.enabled`).
 It is set from the `providers` option on every start, so enabling or disabling a provider in
 Paseo's Settings only lasts until the next restart. Other per-provider settings you add in
 Paseo (labels, models, commands) are kept.
 
 **Advanced:** Paseo's own config file is `/data/home/.paseo/config.json`, merged under the
-environment variables above. Edit it from a Paseo terminal (stop the add-on first, or
+environment variables above. Edit it from a Paseo terminal (stop the app first, or
 restart afterwards so your editor and the daemon agree):
 
 ```sh
 cat /data/home/.paseo/config.json
 ```
 
-It is not reachable from File Editor or Samba — `/data` is private to the add-on. Anything
+It is not reachable from File Editor or Samba — `/data` is private to the app. Anything
 you want to edit comfortably belongs in `/config`.
 
 ## Voice and dictation
@@ -153,7 +154,7 @@ survives restarts and updates, and is part of `/data` backups.
 
 - Turn them on individually with `dictation` and `voice_mode`.
 - On the Alpine-based images shipped here the local engine may not load (the prebuilt
-  ONNX runtime binary is glibc-linked). In that case the add-on turns dictation and voice
+  ONNX runtime binary is glibc-linked). In that case the app turns dictation and voice
   mode off, downloads no models, and logs a warning; the daemon still starts. Use
   `speech_provider: openai` with `OPENAI_API_KEY` in `env_vars` instead — then nothing is
   downloaded and speech runs on OpenAI's servers.
@@ -164,7 +165,7 @@ survives restarts and updates, and is part of `/data` backups.
   (the server's URL, e.g. `http://192.168.1.20:8000/v1`) and `OPENAI_TTS_API_KEY` (its
   key; any value if it needs none, so your OpenAI key is not sent to it) to `env_vars`,
   or set the server in Paseo's voice settings (a server saved there is used instead of
-  `env_vars`). Without one the add-on logs a warning and Paseo shows voice mode as
+  `env_vars`). Without one the app logs a warning and Paseo shows voice mode as
   unavailable; dictation keeps working. Use `https://` where the server supports it:
   over plain `http://` that key and the reply text cross your network unencrypted, so
   keep such a server on a trusted network.
@@ -172,10 +173,10 @@ survives restarts and updates, and is part of `/data` backups.
 
 ## Remote access: relay vs. direct port
 
-By default the add-on is reachable **only** through HA ingress: no host port is published,
+By default the app is reachable **only** through HA ingress: no host port is published,
 the daemon listens on loopback, and the ingress adapter answers only the HA ingress proxy.
 
-Two ways to reach Paseo from a phone, tablet or the desktop app:
+Two ways to reach Paseo from a phone, a tablet or Paseo's desktop app:
 
 | | Relay (recommended) | Direct port |
 |---|---|---|
@@ -186,24 +187,24 @@ Two ways to reach Paseo from a phone, tablet or the desktop app:
 | Control | Unset `relay` = Paseo decides; `true`/`false` forces it | Independent of relay |
 
 Leave `relay` **unset** if you want the state to be yours to toggle inside Paseo (it
-persists across restarts). Set it to `true`/`false` to lock it from the add-on options.
+persists across restarts). Set it to `true`/`false` to lock it from the app options.
 
 For the direct port, also add any public DNS name you use to `hostnames`, otherwise the
 daemon rejects the request with "Host not allowed". Without a password (a password of
-only spaces counts as none) the port stays closed even when mapped — the add-on logs a
+only spaces counts as none) the port stays closed even when mapped — the app logs a
 warning and the daemon remains loopback-only.
 The sidebar path never asks for the password: nginx authenticates to the daemon for you.
 
-The add-on's `password` option is the only daemon password. Paseo 0.20 and later can
-also set one in the app (**Settings → Devices**) or with `paseo daemon set-password`;
-that one would apply to the sidebar too, which would then ask for it. The add-on removes
-such a password on its next start and logs a warning, so restarting the add-on always
+The app's `password` option is the only daemon password. Paseo 0.20 and later can
+also set one in its own UI (**Settings → Devices**) or with `paseo daemon set-password`;
+that one would apply to the sidebar too, which would then ask for it. The app removes
+such a password on its next start and logs a warning, so restarting the app always
 gets you back into the sidebar. To protect direct access, set `password` here instead.
 
 The same goes for **access control** (Paseo 0.23 and later, **Settings → Access** or
 `paseo access enable`): with it on, every device needs an invite or the daemon password,
 and the sidebar has neither, so phones or browsers you never invited would be locked out.
-Home Assistant already decides who can open the sidebar, so the add-on turns access
+Home Assistant already decides who can open the sidebar, so the app turns access
 control off on its next start and logs a warning. Paseo's invite requirement for relay
 connections stays as Paseo set it.
 
@@ -211,11 +212,11 @@ connections stays as Paseo set it.
 
 The `providers` option lists the same providers Paseo supports — its six built-in ones
 plus the six it ships as bundled plugins. The one exception is Hoplite, a sponsored
-provider bundled with Paseo 0.11.3 and later: the add-on does not offer it, does not
+provider bundled with Paseo 0.11.3 and later: the app does not offer it, does not
 install its CLI and never enables it, so Paseo leaves it out. fx (Paseo 0.16.0 and later),
 goose (Paseo 0.17.0 and later) and Hermes (Paseo 0.17.4 and later) are providers Paseo only lists
 once they are configured;
-the add-on configures them on every start, so you select them here instead of adding them
+the app configures them on every start, so you select them here instead of adding them
 from Paseo's provider catalog. Mistral Vibe (Paseo 0.22.2 and later) is listed by Paseo on its
 own; like every provider, it is enabled only while it is selected here.
 
@@ -234,7 +235,7 @@ own; like every provider, it is enabled only while it is selected here.
 | `hermes` | Hermes Agent (Nous Research) | the vendor's installer, `https://hermes-agent.nousresearch.com/install.sh`, which clones Hermes into `/data/agents/bin/hermes/hermes-agent` and keeps its own Python and Node.js runtime in `/data/home/.hermes` (choose a model provider with `hermes setup` or `hermes model` in a terminal, or set that provider's API key, e.g. `OPENROUTER_API_KEY`, in `env_vars`) |
 | `mistral-vibe` | Mistral Vibe (Mistral AI) | the vendor's installer, `https://mistral.ai/vibe/install.sh`, which installs uv, its own Python and Mistral Vibe into `/data/agents/bin/mistral-vibe` (amd64 only; sign in with `vibe --setup` in a terminal, or set `MISTRAL_API_KEY` in `env_vars`) |
 
-On every start the add-on installs the selected providers, removes the deselected ones and
+On every start the app installs the selected providers, removes the deselected ones and
 sets each provider's enabled flag in Paseo. A provider is enabled only if it is selected
 **and** its CLI runs; if an install fails, the log shows why, Paseo starts with that
 provider disabled, and the next start retries. Deselecting a provider keeps its login and
@@ -243,30 +244,30 @@ starts with every provider disabled.
 
 ### Which versions are installed
 
-No agent CLI is part of the add-on image, and the add-on does not pin their versions:
+No agent CLI is part of the app image, and the app does not pin their versions:
 
-- **Latest stable, on every start.** The add-on asks the npm registry for each selected
+- **Latest stable, on every start.** The app asks the npm registry for each selected
   package's `latest` release and installs it when it differs from the installed one. A
   prerelease on the `latest` tag is ignored. A restart therefore picks up new agent releases
-  without an add-on update.
+  without an app update.
 - **No registry, no change.** If the registry can't be reached, installed providers keep
   their version and the log says the update check was skipped. A provider that was never
   installed stays disabled until a start with network access.
 - **Broken upgrades roll back.** If a new release installs but its CLI does not run, the
   previous version is put back and stays enabled. That exact release is recorded in
   `/data/agents/.paseo-ha-providers.failed` and not tried again; the next newer release is.
-- **Maintainer hold.** If a new agent release breaks with the Paseo version this add-on
-  ships, an add-on update can hold that package at a known good version until it is fixed.
+- **Maintainer hold.** If a new agent release breaks with the Paseo version this app
+  ships, an app update can hold that package at a known good version until it is fixed.
 - **Muse Code, Antigravity and fx update themselves.** None is published to npm, so there is
-  no release to look up and nothing to roll back to. The add-on runs the vendor's installer
+  no release to look up and nothing to roll back to. The app runs the vendor's installer
   once, into a directory of its own under `/data/agents/bin`, and then leaves the CLI to
   update itself. Each start only checks that the CLI still runs and records the version it
   reports. Deselecting the provider deletes that whole directory (your login, kept under
   `/data/home`, is untouched). A vendor installer may also append a PATH line to your shell
-  profile files under `/data/home`; the add-on sets `PATH` itself, so those lines are only a
+  profile files under `/data/home`; the app sets `PATH` itself, so those lines are only a
   leftover and can be ignored.
 - **goose is installed the same way but does not update itself.** Its musl build, the one that runs
-  in the add-on, has no `goose update` command, so goose stays at the version first
+  in the app, has no `goose update` command, so goose stays at the version first
   installed. To update it, run its installer again in a Paseo terminal. The installer
   downloads its archive into the current directory, so run it from a scratch directory:
 
@@ -285,9 +286,9 @@ No agent CLI is part of the add-on image, and the add-on does not pin their vers
 - **Hermes is installed the same way and updates with `hermes update`.** Its installer clones
   Hermes' source into `/data/agents/bin/hermes/hermes-agent` and downloads its own Python,
   Node.js and Python dependencies (musl builds) into `/data/home/.hermes`: about 2 GB in total,
-  and a few minutes on the start after you select it (the add-on gives it up to 30 minutes).
-  The add-on installs it without Hermes' browser (Chromium) and computer-use tools, which have
-  no builds for the add-on's Alpine image. While `hermes` is selected the add-on also keeps
+  and a few minutes on the start after you select it (the app gives it up to 30 minutes).
+  The app installs it without Hermes' browser (Chromium) and computer-use tools, which have
+  no builds for the app's Alpine image. While `hermes` is selected the app also keeps
   Hermes' gateway running (the background runtime its chats attach to; about 250 MB of
   memory), and its logs are in `/data/home/.hermes/logs`. Hermes does not update on its own:
   run `hermes update` in a Paseo terminal. The update restarts the gateway on the new code by
@@ -299,7 +300,7 @@ No agent CLI is part of the add-on image, and the add-on does not pin their vers
   a Python 3.14 runtime and Mistral Vibe (about 630 MB in all) into
   `/data/agents/bin/mistral-vibe`, without touching your shell profile or `~/.local`. Mistral Vibe
   has no update command, so it stays at the version first installed. To update it, delete
-  that folder in a Paseo terminal and restart the add-on: the start then installs the latest
+  that folder in a Paseo terminal and restart the app: the start then installs the latest
   release (about half a minute) and logs its version.
 
   ```sh
@@ -307,14 +308,14 @@ No agent CLI is part of the add-on image, and the add-on does not pin their vers
   ```
 
   Your sign-in, settings and sessions are in `/data/home/.vibe` and are kept. Mistral publishes
-  its Alpine (musl) build for amd64 (x86_64) only, so on an aarch64 machine the add-on does not
+  its Alpine (musl) build for amd64 (x86_64) only, so on an aarch64 machine the app does not
   download it and leaves `mistral-vibe` disabled (see [Troubleshooting](#troubleshooting)).
 - The start log has a `Providers: ...` line with each enabled provider's version.
 - **Updating from Paseo's provider settings.** Paseo 0.17.0 and later show each provider's
-  installed version and can offer to update Pi, Copilot, OpenCode and Oh My Pi from the app.
-  In the add-on, restart it instead: each start installs the latest stable release from npm.
-  Pi refuses the in-app update here ("pi cannot self-update this installation"), because the
-  add-on, not a global npm install, manages it.
+  installed version and can offer to update Pi, Copilot, OpenCode and Oh My Pi from there.
+  Here, restart the Home Assistant app instead: each start installs the latest stable release from npm.
+  Pi refuses Paseo's update here ("pi cannot self-update this installation"), because the
+  app, not a global npm install, manages it.
 
 ## Logging in agents
 
@@ -329,7 +330,7 @@ installed it (until you remove it from `providers`). To authenticate:
    example `ANTHROPIC_API_KEY`).
 
 Credentials are stored under `/data/home` (`~/.claude`, `~/.codex`, `~/.pi/agent`, `~/.fx`,
-`~/.vibe`, `~/.config`, `~/.local/...`), which is persistent, private to the add-on, and included in
+`~/.vibe`, `~/.config`, `~/.local/...`), which is persistent, private to the app, and included in
 HA backups. They are never written to the editable `/config` folder.
 
 All agent CLIs come from the `providers` option. The npm ones are installed with npm into
@@ -392,7 +393,7 @@ other host is accepted on first connection and remembered in `/data/home/.ssh/kn
 A host whose key changes is refused (remove the old entry with `ssh-keygen -R <host>` if the
 change is expected). `ssh` runs in batch mode, so it fails instead of asking for a password.
 To get interactive prompts in your own terminal sessions, add `BatchMode no` under `Host *`
-in `/data/home/.ssh/config`, which is read before the add-on's settings and wins.
+in `/data/home/.ssh/config`, which is read before the app's settings and wins.
 
 **Commit identity.** Set it once (stored in `/data/home/.gitconfig`):
 
@@ -406,7 +407,7 @@ All of these credentials are available to **every agent session**. See the
 
 ## Pi packages
 
-Pi is extended with [packages](https://pi.dev/packages) (extensions, skills, prompts, themes). The add-on installs these defaults the first time it starts:
+Pi is extended with [packages](https://pi.dev/packages) (extensions, skills, prompts, themes). The app installs these defaults the first time it starts:
 
 | Package | What it adds | Setup |
 |---|---|---|
@@ -416,7 +417,7 @@ Pi is extended with [packages](https://pi.dev/packages) (extensions, skills, pro
 | `pi-provider-litellm` | Use models through a LiteLLM proxy. | Run `/login litellm` in a Pi session, or add `LITELLM_BASE_URL` and `LITELLM_API_KEY` to `env_vars`. |
 | `pi-web-access` | Web search and page fetching. | Works without a key. Add provider keys to `env_vars` or `/data/home/.pi/agent/web-search.json`. YouTube and video features need `yt-dlp` and `ffmpeg`, which the image does not include. |
 
-Manage packages with Pi's own commands from a Paseo terminal. There is no add-on option and no file to edit:
+Manage packages with Pi's own commands from a Paseo terminal. There is no app option and no file to edit:
 
 ```sh
 pi list                          # what is installed
@@ -427,10 +428,10 @@ pi install npm:<package>@<version>  # move a package to another version
 pi update --extensions           # update packages that are not pinned to a version
 ```
 
-- **Your changes persist.** Packages, their files and Pi's settings live in `/data`, so restarts, add-on updates and backup restores keep them.
-- **A removed default stays removed.** The add-on offers each default once and records it in `/data/paseo-ha/pi-packages.offered`. To get one back, run `pi install` for it. To reset to the defaults, delete that file and restart: every default you removed is installed again.
+- **Your changes persist.** Packages, their files and Pi's settings live in `/data`, so restarts, app updates and backup restores keep them.
+- **A removed default stays removed.** The app offers each default once and records it in `/data/paseo-ha/pi-packages.offered`. To get one back, run `pi install` for it. To reset to the defaults, delete that file and restart: every default you removed is installed again.
 - **New defaults arrive with updates.** When a release adds a default, it is installed once on the first start after the update. A release that only changes the version of a default does not touch your copy. Defaults are pinned to a version, and `pi update --extensions` never moves a pinned package. To upgrade one, install the version you want (`pi install npm:<package>@<version>` replaces the pinned entry), or install it without a version (`pi install npm:<package>`) so `pi update --extensions` keeps it current.
-- **Offline.** Defaults need network access to install. If one fails, the add-on logs a warning, still starts and tries again on the next start. All default installs share a 10-minute budget on each start, so a stalled registry cannot delay the add-on for long; defaults not reached are installed on the next start. With `PI_OFFLINE=1` set in `env_vars`, installs are skipped.
+- **Offline.** Defaults need network access to install. If one fails, the app logs a warning, still starts and tries again on the next start. All default installs share a 10-minute budget on each start, so a stalled registry cannot delay the app for long; defaults not reached are installed on the next start. With `PI_OFFLINE=1` set in `env_vars`, installs are skipped.
 - The start log has a `Pi packages: ...` line listing what is installed.
 
 ## Folders and storage
@@ -438,13 +439,13 @@ pi update --extensions           # update packages that are not pinned to a vers
 | Path in the container | Access | What it is |
 |---|---|---|
 | `/homeassistant` | read-write | Your live Home Assistant configuration (`configuration.yaml`, `automations.yaml`, `scripts.yaml`, `scenes.yaml`, `packages/`, `blueprints/`, `custom_components/`, `secrets.yaml`, `.storage/`). Changes affect the running home. |
-| `/addon_configs` | read-write | Configuration folders of **all** other add-ons (Zigbee2MQTT, Mosquitto, ESPHome, ...). |
-| `/config` | read-write | This add-on's own editable agent-config folder (see below). On the host it is `/addon_configs/<repo>_paseo`, so File Editor, Samba and the Studio Code Server see it. |
-| `/share` | read-write | The add-on shared folder — convenient for worktrees, exports and files to hand between add-ons. |
+| `/addon_configs` | read-write | Configuration folders of **all** other apps (Zigbee2MQTT, Mosquitto, ESPHome, ...). |
+| `/config` | read-write | This app's own editable agent-config folder (see below). On the host it is `/addon_configs/<repo>_paseo`, so File Editor, Samba and the Studio Code Server see it. |
+| `/share` | read-write | The app shared folder — convenient for worktrees, exports and files to hand between apps. |
 | `/ssl` | read-only | TLS certificates. Agents can inspect them, never change them. |
 | `/media` | read-only | The HA media library. |
 | `/backup` | read-only | HA backups. |
-| `/data` | private | Add-on state: Paseo home (`/data/home/.paseo`), all agent credentials and sessions, installed agents (`/data/agents`), GitHub CLI login (`/data/home/.config/gh`), SSH keys and known hosts made in the add-on (`/data/home/.ssh`), Pi packages (`/data/home/.pi/agent/npm`) and the record of which defaults were offered (`/data/paseo-ha/pi-packages.offered`), skill-link manifest. Not shown by File Editor/Samba, but part of HA backups. |
+| `/data` | private | App state: Paseo home (`/data/home/.paseo`), all agent credentials and sessions, installed agents (`/data/agents`), GitHub CLI login (`/data/home/.config/gh`), SSH keys and known hosts made in the app (`/data/home/.ssh`), Pi packages (`/data/home/.pi/agent/npm`) and the record of which defaults were offered (`/data/paseo-ha/pi-packages.offered`), skill-link manifest. Not shown by File Editor/Samba, but part of HA backups. |
 
 ## Editable agent configuration
 
@@ -466,7 +467,7 @@ pi update --extensions           # update packages that are not pinned to a vers
 
 - **Nothing is overwritten once it exists.** The folders and the two seed files are created
   on first start only.
-- **Shared instructions:** edit `AGENTS.md`. On every start the add-on concatenates the
+- **Shared instructions:** edit `AGENTS.md`. On every start the app concatenates the
   bundled Home Assistant guidance with your `AGENTS.md` into each tool's own global file
   (`CLAUDE.md`, `AGENTS.md`, …). Those generated files live in `/data`, carry a
   "do not edit" header, and are rewritten on each start — your edits always go to
@@ -476,7 +477,7 @@ pi update --extensions           # update packages that are not pinned to a vers
   yours second, so **a user skill named like a bundled one wins** — copy
   `/opt/paseo-ha/skills/home-assistant` to `/config/skills/home-assistant` and edit that to
   customise the HA guidance. If a skill name collides with one of Paseo's own built-in
-  skills, the add-on warns in the log and skips it, because Paseo manages those entries.
+  skills, the app warns in the log and skips it, because Paseo manages those entries.
 - **Per-agent folders** above are directory symlinks into the tools' home folders. If a
   tool already has a real folder there, it is moved to
   `<folder>.paseo-ha-backup-<timestamp>` instead of being deleted; move your files into
@@ -484,7 +485,7 @@ pi update --extensions           # update packages that are not pinned to a vers
 
 ## What agents can do with Home Assistant
 
-No token setup is needed — the Supervisor hands the add-on an access token and the add-on
+No token setup is needed — the Supervisor hands the app an access token and the app
 exports it to the daemon and every agent:
 
 - `SUPERVISOR_TOKEN`, `HASS_SERVER` (`http://supervisor/core`) and `HASS_TOKEN`.
@@ -496,7 +497,7 @@ exports it to the daemon and every agent:
 - The `ha` CLI (Supervisor access, `manager` role): `ha core check`, `ha core logs`,
   `ha core restart`, `ha apps logs <slug>` (`ha addons` still works as its deprecated
   alias), `ha backups new`, `ha supervisor logs`.
-- Restarting Core does not restart this add-on, so an agent can restart HA and keep
+- Restarting Core does not restart this app, so an agent can restart HA and keep
   reading the log afterwards.
 
 Agents run as root inside this container, and their file edits under `/homeassistant` are
@@ -506,7 +507,7 @@ loose on your home.
 ## Home Assistant MCP tools
 
 Home Assistant can publish its own MCP server ("Model Context Protocol Server"). When it
-is enabled, the add-on detects it on start and wires it into Pi, Claude Code, Codex and
+is enabled, the app detects it on start and wires it into Pi, Claude Code, Codex and
 OpenCode automatically as an MCP server named `homeassistant` — no manual JSON editing.
 
 To enable it in Home Assistant:
@@ -515,18 +516,18 @@ To enable it in Home Assistant:
 2. Search for **Model Context Protocol Server** and complete the setup.
 3. Expose the entities agents should reach - the MCP server only sees entities marked as
    exposed in their entity settings.
-4. Restart the add-on. The log states whether the endpoint was found.
+4. Restart the app. The log states whether the endpoint was found.
 
-The add-on probes `http://supervisor/core/api/mcp` and falls back to
+The app probes `http://supervisor/core/api/mcp` and falls back to
 `http://homeassistant:8123/api/mcp`, using `SUPERVISOR_TOKEN`. If the log says the token
 was rejected (401/403), create a long-lived Home Assistant token and add it to `env_vars`
 as `HA_MCP_TOKEN` — the agents' MCP entries then reference that variable instead.
 
-When the integration is not enabled the add-on logs one informational line and agents start
+When the integration is not enabled the app logs one informational line and agents start
 normally — they still have the REST API, the WebSocket API and the `ha` CLI.
 
 The generated MCP entries are merged into each tool's own config file and never replace it.
-An existing `homeassistant` server entry that is not the add-on's is left alone, and the
+An existing `homeassistant` server entry that is not the app's is left alone, and the
 token is referenced by environment variable name, so no secret is written to disk.
 
 ## Bundled guidance and the safe edit workflow
@@ -547,7 +548,7 @@ for any change:
 
 Hard rules the guidance imposes: never print or copy values from `secrets.yaml` or any
 token (use `!secret`), never edit `/homeassistant/.storage/` while Core runs, never touch
-the recorder database, and always ask before restarting Core or changing another add-on.
+the recorder database, and always ask before restarting Core or changing another app.
 
 ## Git snapshots and rollback
 
@@ -561,11 +562,11 @@ enabled, so agent changes are reviewable and revertible:
   `home-assistant.log*`, `.HA_VERSION` and `.ha_run.lock` out of git. It also excludes
   SSH keys: `.ssh/`, `id_rsa`, `id_ecdsa`, `id_ed25519` (and the `_sk` variants), `*.pem`
   and `*.key`. Public keys (`*.pub`) can still be committed.
-- A `.gitignore` written by an earlier version of the add-on (it starts with the line
+- A `.gitignore` written by an earlier version of the app (it starts with the line
   `# Written by the Paseo add-on (git_snapshot)...`) gets the SSH rules appended once.
   Nothing else in it changes.
 - **A repository you created is never modified.** If you already keep your config in git, the
-  add-on only marks it as a `safe.directory` so root can operate on it, and leaves your
+  app only marks it as a `safe.directory` so root can operate on it, and leaves your
   history, ignores and remotes alone.
 - **Tracked SSH keys are reported, not fixed.** On every start, if `.ssh/` or a private key
   file is tracked in `/homeassistant` (whoever created the repository), the log shows a
@@ -596,28 +597,28 @@ cannot revert.
 
 ## Security and trust model
 
-Read this section before you enable the add-on. It is what makes agents useful, and what
+Read this section before you enable the app. It is what makes agents useful, and what
 makes them dangerous.
 
-- **Agents run as root** inside the add-on container, and **read-write mount** the Home
-  Assistant configuration, all other add-ons' configuration folders and `/share`. A change
+- **Agents run as root** inside the app container, and **read-write mount** the Home
+  Assistant configuration, all other apps' configuration folders and `/share`. A change
   an agent makes is a change to your live home, made with the permissions of the HA system
-  user. (Root is used because the mapped HA folders are root-owned; a non-root add-on user
+  user. (Root is used because the mapped HA folders are root-owned; a non-root app user
   could not write them without changing ownership of your config.)
 - **Agents hold a Home Assistant Core token and Supervisor `manager` access.** With it they
   can read every entity state, call any service, check and reload configuration, read Core
-  and add-on logs, restart Home Assistant Core, and manage other add-ons. `manager` does not
-  include host/OS operations (that would be `admin`, which this add-on does not request).
-- **This lowers the add-on's security rating.** HA shows it as a higher-privilege add-on;
+  and app logs, restart Home Assistant Core, and manage other apps. `manager` does not
+  include host/OS operations (that would be `admin`, which this app does not request).
+- **This lowers the app's security rating.** HA shows it as a higher-privilege app;
   that is accurate and intentional. It is why the guidance, the ask-before-restart rule and
   git snapshots exist.
 - **Whoever can open the sidebar panel can drive the agents.** Ingress is authenticated by
   Home Assistant only: any HA user with access to the panel gets full control of Paseo, and
   therefore of everything listed above. Restrict the panel to the users who should
   configure HA.
-- **Panel content is served from your HA origin.** Like every ingress add-on, HTML that
+- **Panel content is served from your HA origin.** Like every ingress app, HTML that
   Paseo renders (agent previews, dashboards) runs inside your HA origin. Treat untrusted
-  content pasted into a prompt as you would in any other ingress add-on.
+  content pasted into a prompt as you would in any other ingress app.
 - **Direct-port access needs a password.** With no password the daemon stays on loopback
   even if you map the port. The daemon's own traffic on the published port is plain HTTP —
   use it on a trusted LAN or in front of TLS termination you control, or prefer the relay.
@@ -625,13 +626,13 @@ makes them dangerous.
   They are never logged, but any agent (and anything it prints from the environment) can
   read them.
 - **Git credentials are shared by every agent.** A GitHub CLI login, a `GH_TOKEN` and any
-  SSH key the add-on finds (including those in `/homeassistant/.ssh` and `/share/.ssh`) can
+  SSH key the app finds (including those in `/homeassistant/.ssh` and `/share/.ssh`) can
   be used by any agent session to read and push to every repository they reach. A full
   `gh auth login` reaches all of your repositories. Prefer a fine-grained token or a
   per-repository deploy key.
 - **Prompt injection is the real risk.** Agents read files that external systems can
   influence (logs, webhooks, device payloads). The mitigations are narrow: read-only
-  `/ssl`, `/media`, `/backup`; the ask-before-restart and ask-before-touching-other-addons
+  `/ssl`, `/media`, `/backup`; the ask-before-restart and ask-before-touching-other-apps
   rules; and, for anything serious, `git_snapshot` plus a backup.
 
 Recommendations: keep a current HA backup, enable `git_snapshot`, give the panel only to
@@ -648,23 +649,23 @@ published to GHCR for every release, so installs pull instead of build.
 
 ## Troubleshooting
 
-Open the add-on **Log** tab. The daemon's own output is there too.
+Open the app **Log** tab. The daemon's own output is there too.
 
 | Log line | Meaning |
 |---|---|
 | `Port 6767 is mapped but no password is set; the daemon stays loopback-only` | Set `password` to enable direct access, or unmap the port. |
 | `A password is set but port 6767 is not mapped...` | Harmless: the password only applies to the direct port. Ingress never asks for it. |
-| `Removed the daemon password set in the Paseo app...` | A password set in Paseo (Settings → Devices or `paseo daemon set-password`) was removed so the sidebar keeps working without one. Use the add-on's `password` option for direct access. |
-| `Turned off access control set in the Paseo app...` | Access control (Settings → Access or `paseo access enable`) was turned off so the sidebar keeps working without an invite. Use the add-on's `password` option for direct access. |
+| `Removed the daemon password set in the Paseo app...` | A password set in Paseo (Settings → Devices or `paseo daemon set-password`) was removed so the sidebar keeps working without one. Use the app's `password` option for direct access. |
+| `Turned off access control set in the Paseo app...` | Access control (Settings → Access or `paseo access enable`) was turned off so the sidebar keeps working without an invite. Use the app's `password` option for direct access. |
 | `Voice mode is unavailable: OpenAI retired its hosted text-to-speech...` | `voice_mode` with `speech_provider: openai` but no OpenAI-compatible speech server: add `OPENAI_TTS_BASE_URL` and `OPENAI_TTS_API_KEY` to `env_vars`, or set the server in Paseo's voice settings (see [Voice and dictation](#voice-and-dictation)). Dictation still works. |
 | `...the speech server saved in Paseo's voice settings is not an OpenAI-compatible server...` | A server URL saved in Paseo's voice settings is used instead of `env_vars`, and it points at `api.openai.com` (or is not an http(s) URL). Replace or clear it in Paseo's voice settings. |
 | `Local speech engine (sherpa-onnx-node) cannot load on this platform` | Dictation and voice mode were turned off and nothing was downloaded. Use `speech_provider: openai` with `OPENAI_API_KEY` in `env_vars`. |
 | `Provider <id> could not be installed or does not run on <arch>` | That provider is disabled in Paseo and retried on the next start. Pi and the other providers still work. For `muse`, `antigravity`, `fx`, `goose`, `hermes` and `mistral-vibe` this can also mean the vendor's installer could not be downloaded, or (Hermes) did not finish within 30 minutes. |
-| `Provider <id> has no build for <arch> that runs on this image (only for <arches>)` | That vendor publishes no build of its CLI for this machine's architecture that runs on the add-on's Alpine image (Mistral Vibe: amd64 only). Nothing is downloaded and the provider stays disabled; remove it from `providers` to silence the warning. |
-| `Provider <id> is not installed and the npm registry could not be reached` | The add-on has no network access to npm. That provider stays disabled until a start that can reach `registry.npmjs.org`. |
+| `Provider <id> has no build for <arch> that runs on this image (only for <arches>)` | That vendor publishes no build of its CLI for this machine's architecture that runs on the app's Alpine image (Mistral Vibe: amd64 only). Nothing is downloaded and the provider stays disabled; remove it from `providers` to silence the warning. |
+| `Provider <id> is not installed and the npm registry could not be reached` | The app has no network access to npm. That provider stays disabled until a start that can reach `registry.npmjs.org`. |
 | `Could not check for a newer <id>; keeping the installed version` | Harmless: the registry was unreachable, so the installed version is used. |
 | `Provider <id> <package>@<version> could not be installed or does not run on <arch>; rolling back` | A new release is broken here. The previous version was restored and that release is skipped from now on. |
-| `The Hermes gateway stopped on a configuration error` | Hermes refused its configuration (for example a messaging-platform token set up with `hermes gateway setup`). Hermes agents cannot start until it is fixed: see `/data/home/.hermes/logs/errors.log`, fix it with `hermes setup` or `hermes config` in a terminal, then restart the add-on. |
+| `The Hermes gateway stopped on a configuration error` | Hermes refused its configuration (for example a messaging-platform token set up with `hermes gateway setup`). Hermes agents cannot start until it is fixed: see `/data/home/.hermes/logs/errors.log`, fix it with `hermes setup` or `hermes config` in a terminal, then restart the app. |
 | `The Hermes gateway exited with code <n>; restarting it` | The gateway crashed and is restarted after a short pause. If it repeats, see `/data/home/.hermes/logs/gateway.log` and `errors.log`. |
 | `Unknown provider '<name>' in providers option` | The value is ignored. Use one of `claude`, `codex`, `copilot`, `opencode`, `pi`, `omp`, `muse`, `antigravity`, `fx`, `goose`, `hermes`, `mistral-vibe`. |
 | `Skill '<name>' ... has the same name as a Paseo built-in skill; skipped` | Rename your skill folder so Paseo's own skill sync cannot conflict. |
@@ -677,7 +678,7 @@ loads. The Paseo desktop and mobile apps don't do this. If their server ID chang
 the host there and add or pair it again.
 
 If the panel opens to a blank page: check the Log tab for a failed `init-paseo` or nginx
-render, then restart the add-on. If the daemon is healthy but the panel stays blank, reload
+render, then restart the app. If the daemon is healthy but the panel stays blank, reload
 the browser tab; if it still fails, restart Home Assistant Core, which owns the ingress
 session.
 
@@ -696,20 +697,20 @@ session.
 - **PWA installation from the panel is not a supported path.** The manifest's `start_url` is
   prefixed for ingress, but its `scope` stays `/`, so installing Paseo as a standalone app
   from inside Home Assistant is not expected to behave.
-- **Paseo's Pair-device and share links do not point at the ingress URL**, so the mobile and
+- **Paseo's Pair-device and share links do not point at the ingress URL**, so its mobile and
   desktop apps connect through the relay or the direct port rather than through the sidebar
   panel.
-- **Two Paseo add-ons on one Home Assistant share the panel's host entry.** Both panels
+- **Two installs of this app on one Home Assistant share the panel's host entry.** Both panels
   connect through the same HA address. Each one replaces the other's entry when it opens,
   so switching between them reconnects from scratch each time.
 - **The first start needs internet access.** No agent is in the image, so a fresh install
   that can't reach the npm registry starts with every provider disabled (the log says so)
   and installs them on a later start.
 - **New agent releases arrive on restart, untested.** Agents follow their latest stable
-  release, not a version tested with this add-on, so a release that installs and starts but
-  misbehaves with the bundled Paseo reaches you on your next restart. Report it; an add-on
+  release, not a version tested with this app, so a release that installs and starts but
+  misbehaves with the bundled Paseo reaches you on your next restart. Report it; an app
   update can hold that agent at the previous version.
-- **Oh My Pi (`omp`) does not run on the Alpine (musl) images.** Its native add-on is
+- **Oh My Pi (`omp`) does not run on the Alpine (musl) images.** Its native module is
   published for glibc only (the aarch64 package has no musl build either) and refuses to
   load on musl, even with `gcompat` (checked on amd64). Selecting `omp`
   is safe: the install is attempted, the failure is logged and Oh My Pi stays disabled.
@@ -719,10 +720,10 @@ session.
   agents, one workspace and one set of credentials.
 - **Local speech is unavailable on the Alpine (musl) images** where the prebuilt ONNX
   runtime cannot load; use `speech_provider: openai`.
-- **Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe get no Home Assistant setup from the add-on.** The
+- **Muse Code, Antigravity, fx, goose, Hermes and Mistral Vibe get no Home Assistant setup from the app.** The
   bundled HA skill, the agent instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, …)
   and the Home Assistant MCP server are written in each CLI's own configuration format, and
-  the add-on does not know those six. Agents on `muse`, `antigravity`, `fx`, `goose`, `hermes` or `mistral-vibe` therefore start without
+  the app does not know those six. Agents on `muse`, `antigravity`, `fx`, `goose`, `hermes` or `mistral-vibe` therefore start without
   the bundled HA guidance and without the HA MCP tools; they can still use the `ha` CLI and
   the `SUPERVISOR_TOKEN` in the terminal. Wiring them needs its own change.
 - **Backups of `/data` are large** once speech models and agent CLIs are installed (Hermes
@@ -735,7 +736,7 @@ session.
 - Paseo: <https://paseo.sh>
 - Pi coding agent: <https://www.npmjs.com/package/@earendil-works/pi-coding-agent>
 
-Paseo is © the Paseo authors, Apache-2.0. This add-on is not affiliated with or endorsed by
+Paseo is © the Paseo authors, Apache-2.0. This app is not affiliated with or endorsed by
 the Paseo project.
 
 [aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg

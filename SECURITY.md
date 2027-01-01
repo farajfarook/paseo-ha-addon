@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of the add-on is supported. Releases are
+Only the latest release of the app is supported. Releases are
 `<paseo>-<rev>`; update to the newest one before reporting.
 
 ## Reporting a vulnerability
@@ -37,5 +37,5 @@ Read [Security and trust model](paseo/DOCS.md#security-and-trust-model) first.
 By design, agents run as root inside the container with read-write access to
 the Home Assistant configuration and a Supervisor `manager` token, and anyone
 who can open the sidebar panel can drive them. Those are documented properties
-of the add-on, not vulnerabilities. Prompt injection through files an agent
+of the app, not vulnerabilities. Prompt injection through files an agent
 reads is a known risk; the mitigations are documented in the same section.

@@ -31,7 +31,7 @@ configuration:
     description: "local: on-device models (may be unavailable on musl). openai: uses OpenAI, requires OPENAI_API_KEY in environment variables; voice mode also needs an OpenAI-compatible speech server, set with OPENAI_TTS_BASE_URL in environment variables or in Paseo's voice settings (see the documentation)."
   worktrees_root:
     name: Worktrees location
-    description: Directory where Paseo creates git worktrees (e.g. /share/paseo-worktrees). Empty uses persistent add-on storage.
+    description: Directory where Paseo creates git worktrees (e.g. /share/paseo-worktrees). Empty uses persistent app storage.
   relay:
     name: Relay
     description: Force Paseo's encrypted relay on or off. Leave unset to control it from Paseo's "Pair device" screen.

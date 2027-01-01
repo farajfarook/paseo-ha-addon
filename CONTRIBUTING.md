@@ -5,8 +5,8 @@ typo, keep PRs small, and follow `AGENTS.md`.
 
 ## Ways to help without writing code
 
-- Try the add-on and report what broke (use the bug template; include the
-  add-on **Log** tab output and your HA / add-on versions).
+- Try the app and report what broke (use the bug template; include the
+  app **Log** tab output and your HA / app versions).
 - Answer questions in [Discussions](https://github.com/farajfarook/paseo-ha-addon/discussions).
 - Translate the option names in `paseo/translations/` (copy `en.yaml`).
 - Improve `paseo/DOCS.md` where it was unclear to you.
