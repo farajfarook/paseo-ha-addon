@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.3-1
+
+- Bundled Paseo **0.23.3** (was 0.23.2). Settings are organised per host with live search in **Shortcuts**, and many fixes: a prompt is no longer run twice after a slow turn start, queued follow-ups after `/compact` or a slash command run in their own turn, a queued prompt with an unsupported mode no longer blocks later messages on Pi, prompts sent to a chat right after a daemon restart are no longer lost, **Rewind** works again on idle chats, a full browser storage no longer stops new chats on the web client, and an unrelated `pkill -f` can no longer stop every running agent.
+- `paseo permit allow` now needs a request id or `--all` instead of approving every pending request when you give neither.
+- Pi is not in the image: when it is selected in `providers` (the default), the add-on installs it on start at its latest stable release, like the other npm agents (Pi **1.12.0** when this version was released).
+
 ## 0.23.2-1
 
 - Bundled Paseo **0.23.2** (was 0.23.0). Archived agents list, page and search quickly (on hosts with thousands of them Paseo no longer reads every record and stalls), the **Updating messages** banner no longer stays up for about a minute after opening a cached chat, separate Codex seats in the same ChatGPT Team, Business or Enterprise workspace get their own usage cards (Codex usage card visibility and order reset once), and edited workspaces with empty optional fields load again.
